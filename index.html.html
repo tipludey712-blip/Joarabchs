@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয় | অফিশিয়াল ওয়েব পোর্টাল</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
+  <style id="dynamic-print-page-style">@page { size: A4 portrait; margin: 7mm; }</style>
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; background-color: #f0f9ff; color: #0f172a; }
+    .font-serif-bn { font-family: 'Noto Serif Bengali', serif; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .animate-marquee:hover { animation-play-state: paused; }
+
+    .marksheet-ornamental-border {
+      border: 2px solid #0f172a;
+      outline: 1px solid #0284c7;
+      outline-offset: -5px;
+      box-shadow: none;
+    }
+    .marksheet-photo-box {
+      width: 96px;
+      height: 112px;
+      border: 2px solid #0f172a;
+      background-color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .doc-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.11;
+      z-index: 5;
+    }
+    .hero-banner-watermark {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* A4 ল্যান্ডস্কেপে ৪টি প্রবেশপত্র ও পোর্ট্রেটে ১৫টি সিট টোকেন */
+    .sheet-page-landscape {
+      width: 282mm;
+      min-height: 192mm;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 4mm;
+      page-break-after: always;
+      break-after: page;
+      box-sizing: border-box;
+      margin: 0 auto 12px auto;
+      background: #fff;
+      padding: 3mm;
+    }
+    .sheet-page-portrait-15 {
+      width: 196mm;
+      min-height: 278mm;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 2.5mm;
+      page-break-after: always;
+      break-after: page;
+      box-sizing: border-box;
+      margin: 0 auto 12px auto;
+      background: #fff;
+      padding: 3mm;
+    }
+    .sheet-page-landscape:last-child,
+    .sheet-page-portrait-15:last-child {
+      page-break-after: auto;
+      break-after: auto;
+      margin-bottom: 0;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      body > *:not(#viewer-modal) { display: none !important; }
+      #viewer-modal { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      .print-area { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+      #viewer-modal-body { overflow: visible !important; max-height: none !important; background: #fff !important; padding: 0 !important; }
+      .sheet-page-landscape { width: 100% !important; height: 190mm !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+      .sheet-page-portrait-15 { width: 100% !important; height: 276mm !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+      .doc-watermark { opacity: 0.12 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- টপ নোটিফিকেশন ব্যানার -->
+  <div id="top-toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col items-center gap-2 w-[92%] max-w-xl pointer-events-none"></div>
+
+  <!-- টপ ইউটিলিটি বার -->
+  <div class="bg-sky-900 text-sky-50 text-xs py-2 px-3 sm:px-6 border-b border-sky-700 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-semibold bg-sky-800 px-2.5 py-0.5 rounded-full border border-sky-600">EIIN: 104164</span>
+        <span>প্রতিষ্ঠাকাল: ১৯৪৫ খ্রি.</span>
+        <span class="hidden md:inline">• চন্দনাইশ পৌর এলাকা, চট্টগ্রাম</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span id="admin-top-sync-badge" class="hidden bg-amber-400 text-slate-950 font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+          📊 গুগল শিট যুক্ত
+        </span>
+        <a href="tel:01309104164" class="hover:text-amber-300 transition">📞 ০১৩০৯-১০৪১৬৪</a>
+        <button id="admin-panel-btn" onclick="openAdminDashboard()" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1 rounded-md shadow-xs transition cursor-pointer">
+          ⚙️ অ্যাডমিন ড্যাশবোর্ড
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- মূল ব্যানার হেডার (জলছাপসহ) -->
+  <header class="relative overflow-hidden bg-[#0f4c81] text-white shadow-md no-print">
+    <div id="hero-banner-watermark-layer" class="hero-banner-watermark hidden"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center md:text-left flex-col sm:flex-row">
+        <div id="secret-logo-trigger" onclick="handleSecretAdminTrigger('বিদ্যালয়ের লোগো')" title="জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white p-1 shadow-lg flex items-center justify-center shrink-0 border-2 border-amber-300 cursor-pointer select-none">
+          <svg id="school-default-svg-logo" viewBox="0 0 220 220" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="110" cy="110" r="102" fill="#e0f2fe" stroke="#0284c7" stroke-width="10" />
+            <circle cx="110" cy="110" r="76" fill="#ffffff" stroke="#0284c7" stroke-width="4" />
+            <path d="M72 135 Q110 120 148 135 L148 158 Q110 145 72 158 Z" fill="#0284c7" />
+            <path d="M110 62 C122 76 122 92 110 104 C98 92 98 76 110 62 Z" fill="#0284c7" />
+            <text x="110" y="34" text-anchor="middle" fill="#0369a1" font-size="13" font-weight="bold">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</text>
+            <text x="110" y="198" text-anchor="middle" fill="#0369a1" font-size="13" font-weight="bold">চন্দনাইশ, চট্টগ্রাম</text>
+          </svg>
+          <img id="school-logo-img" src="" alt="বিদ্যালয়ের লোগো" onerror="this.classList.add('hidden'); document.getElementById('school-default-svg-logo').classList.remove('hidden');" onload="if(this.src && this.complete && this.naturalWidth>0){ this.classList.remove('hidden'); document.getElementById('school-default-svg-logo').classList.add('hidden'); }" class="hidden w-full h-full object-cover rounded-full" />
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-bold tracking-wide text-amber-200 bg-sky-950/50 inline-block px-3 py-0.5 rounded-full mb-1 border border-amber-300/40">
+            শিক্ষা-ই শক্তি, শিক্ষা-ই মুক্তি
+          </p>
+          <h1 id="header-school-name" class="text-2xl sm:text-3xl md:text-4xl font-bold font-serif-bn tracking-tight drop-shadow-xs">
+            জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-100 mt-1">
+            চন্দনাইশ পৌর এলাকা, চট্টগ্রাম।
+          </p>
+        </div>
+      </div>
+
+      <!-- ইংরেজি ও বাংলা বঙ্গাব্দ তারিখ -->
+      <div class="bg-sky-950/55 border border-sky-300/40 rounded-xl px-4 py-2.5 text-center md:text-right shrink-0 backdrop-blur-xs">
+        <div id="gregorian-date-display" class="text-sm sm:text-base font-bold text-white">রবিবার, ২৭ ডিসেম্বর, ২০২৬ খ্রি.</div>
+        <div id="bengali-date-display" class="text-xs sm:text-sm font-semibold text-amber-300 mt-0.5">১২ পৌষ, ১৪৩৩ বঙ্গাব্দ</div>
+        <div class="text-[11px] text-sky-200 mt-0.5">ইমেইল: joarabiswambercsschool104164@gmail.com</div>
+      </div>
+    </div>
+
+    <!-- প্রধান নেভিগেশন ট্যাব -->
+    <nav class="relative z-10 bg-sky-950/90 border-t border-sky-400/30">
+      <div id="main-nav-tabs" class="max-w-7xl mx-auto px-2 sm:px-6 flex flex-wrap items-center gap-1 py-1.5"></div>
+    </nav>
+  </header>
+
+  <!-- নোটিশ টিকার বার -->
+  <div class="bg-amber-50 border-b border-amber-200 py-2 px-3 sm:px-6 no-print">
+    <div class="max-w-7xl mx-auto flex items-center gap-3 overflow-hidden">
+      <span class="bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-md shrink-0 shadow-xs">📢 জরুরি বিজ্ঞপ্তি</span>
+      <div class="overflow-hidden flex-1 relative">
+        <div id="news-ticker-track" class="animate-marquee text-sm font-semibold text-slate-800 gap-10"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- মূল ৩-কলাম পোর্টাল লেআউট -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- বাম সাইডবার -->
+    <aside class="lg:col-span-3 space-y-5 no-print">
+      <div class="bg-white rounded-xl shadow-xs border border-rose-200 overflow-hidden">
+        <div id="left-subtab-header" class="bg-[#0f4c81] text-white font-bold px-4 py-2.5 text-sm flex items-center justify-between">
+          <span>সংশ্লিষ্ট বিভাগসমূহ</span>
+          <span>📑</span>
+        </div>
+        <div id="left-subtab-list" class="p-2 space-y-1.5 bg-amber-50/40"></div>
+      </div>
+
+      <div id="sidebar-stats-card" class="hidden bg-white rounded-xl shadow-xs border border-sky-200 overflow-hidden">
+        <div class="bg-[#0f4c81] text-white font-bold px-4 py-2.5 text-sm flex items-center justify-between">
+          <span>শিক্ষার্থী পরিসংখ্যান</span>
+          <span>📊</span>
+        </div>
+        <div id="sidebar-student-stats" class="p-3.5 text-xs space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-xs border border-sky-200 overflow-hidden">
+        <div class="bg-sky-700 text-white font-bold px-4 py-2.5 text-sm flex items-center justify-between">
+          <span id="sidebar-calendar-title">ইংরেজি ক্যালেন্ডার</span>
+          <span>📅</span>
+        </div>
+        <div id="sidebar-english-calendar" class="p-3 text-xs"></div>
+      </div>
+
+      <div id="sidebar-notices-card" class="hidden bg-white rounded-xl shadow-xs border border-sky-200 overflow-hidden">
+        <div class="bg-[#0f4c81] text-white font-bold px-4 py-2.5 text-sm flex items-center justify-between">
+          <span>তাৎক্ষণিক নোটিশ</span>
+          <span>📌</span>
+        </div>
+        <div id="sidebar-quick-notices" class="p-3 text-xs space-y-2"></div>
+      </div>
+    </aside>
+
+    <!-- মধ্যম মূল কন্টেন্ট এলাকা -->
+    <section class="lg:col-span-6 space-y-5">
+      <div id="center-content-area" class="bg-white rounded-xl shadow-xs border border-sky-200 p-4 sm:p-6 min-h-[380px]"></div>
+    </section>
+
+    <!-- ডান সাইডবার (প্রশাসন ট্যাবে বাণী দেখাবে) -->
+    <aside id="right-sidebar-aside" class="hidden lg:col-span-3 space-y-5 no-print">
+      <div id="right-pres-card" class="bg-white rounded-xl shadow-xs border border-sky-200 overflow-hidden">
+        <div class="bg-[#0f4c81] text-white font-bold px-4 py-2.5 text-sm">সভাপতির বাণী</div>
+        <div id="right-pres-message" class="p-3.5 text-xs space-y-2"></div>
+      </div>
+
+      <div id="right-hm-card" class="bg-white rounded-xl shadow-xs border border-sky-200 overflow-hidden">
+        <div class="bg-[#0f4c81] text-white font-bold px-4 py-2.5 text-sm">প্রধান শিক্ষকের বাণী</div>
+        <div id="right-hm-message" class="p-3.5 text-xs space-y-2"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ফুটার -->
+  <footer class="bg-sky-950 text-sky-100 text-xs py-5 px-4 sm:px-6 mt-8 border-t border-sky-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-2 text-center">
+      <div class="text-sky-200">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয় • চন্দনাইশ পৌর এলাকা, চট্টগ্রাম • EIIN: 104164</div>
+      <div>
+        সর্বস্বত্ব সংরক্ষিত © <span id="footer-year">২০২৬</span><span id="secret-footer-dot" onclick="handleSecretAdminTrigger('ফুটার ডট')" title="জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়" class="cursor-pointer select-none font-bold px-0.5">.</span>
+      </div>
+      <div class="text-base sm:text-lg font-bold text-white tracking-wide pt-1">
+        কারিগরি সহায়তায়: টিপলু দে, সহকারি শিক্ষক (পদার্থবিজ্ঞান)
+      </div>
+      <div class="text-amber-300 font-bold text-xs sm:text-sm">
+        জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়
+      </div>
+    </div>
+  </footer>
+
+  <!-- মার্কশিট / প্রবেশপত্র / সিট প্ল্যান / নোটিশ / গ্যালারি ভিউয়ার মডাল -->
+  <div id="viewer-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden print-area">
+      <div class="bg-sky-900 text-white px-4 py-3 flex items-center justify-between gap-2 no-print">
+        <h3 id="viewer-modal-title" class="font-bold text-sm sm:text-base truncate">ডকুমেন্ট ভিউয়ার</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="downloadViewerAsPDF()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">📥 PDF ডাউনলোড</button>
+          <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">🖨️ প্রিন্ট</button>
+          <button onclick="downloadViewerAsJPG()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">🖼️ JPG</button>
+          <button onclick="closeViewerModal()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">✕ বন্ধ</button>
+        </div>
+      </div>
+      <div id="viewer-modal-body" class="p-4 sm:p-6 overflow-auto flex-1 bg-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- অ্যাডমিন লগইন মডাল -->
+  <div id="admin-login-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-sky-200">
+      <div class="bg-sky-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">🔐 অ্যাডমিন লগইন</h3>
+        <button onclick="closeAdminModal()" class="text-sky-200 hover:text-white font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ইউজারনেম</label>
+          <input type="text" id="admin-username" placeholder="admin" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">পাসওয়ার্ড</label>
+          <input type="password" id="admin-password" onkeyup="if(event.key==='Enter') handleAdminLogin()" placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <button onclick="handleAdminLogin()" class="w-full bg-sky-700 hover:bg-sky-600 text-white font-bold py-2.5 rounded-lg cursor-pointer">লগইন করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- অ্যাডমিন ড্যাশবোর্ড মডাল -->
+  <div id="admin-dashboard-modal" class="fixed inset-0 bg-slate-950/75 z-50 hidden items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-sky-200">
+      <div class="bg-sky-950 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-sm sm:text-base">⚙️ অ্যাডমিন ড্যাশবোর্ড</h3>
+          <span id="dashboard-sync-status" class="bg-amber-400 text-slate-950 text-[11px] font-bold px-2.5 py-0.5 rounded-full">📊 ০টি শিট</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="syncAllSheets()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">🔄 সব শিট সিঙ্ক</button>
+          <button onclick="clearSampleAndCacheData()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">🧹 ক্যাশ রিসেট</button>
+          <button onclick="handleAdminLogout()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">লগআউট</button>
+          <button onclick="closeAdminDashboard()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">✕ বন্ধ</button>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border-b border-sky-200 px-4 py-2 flex flex-wrap gap-2 text-xs font-bold">
+        <button id="adm-btn-sync" onclick="switchAdminSection('sync')" class="adm-tab-btn bg-sky-700 text-white px-3 py-1.5 rounded-lg cursor-pointer">📊 গুগল শিট ও ফলাফল</button>
+        <button id="adm-btn-pdfs" onclick="switchAdminSection('pdfs')" class="adm-tab-btn bg-white text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">📄 প্রবেশপত্র ও ১৫-সিট প্ল্যান</button>
+        <button id="adm-btn-stats" onclick="switchAdminSection('stats')" class="adm-tab-btn bg-white text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">📈 শিক্ষার্থী পরিসংখ্যান</button>
+        <button id="adm-btn-messages" onclick="switchAdminSection('messages')" class="adm-tab-btn bg-white text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">📝 লোগো, ব্যানার জলছাপ ও বাণী</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5 text-xs">
+        <!-- সেকশন ১: গুগল শিট, মেধাক্রম ও শ্রেণিভিত্তিক ফলাফল -->
+        <div id="adm-sec-sync" class="space-y-4">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-2">
+            <label class="block font-bold text-sky-950">মূল গুগল শিট CSV লিংক (শিক্ষক, কর্মচারী, নোটিশ, পরিচিতি, ভর্তি তথ্য, গ্যালারি, বাণী ও লোগো):</label>
+            <input type="text" id="main-sheet-csv-url" class="w-full border border-sky-300 rounded-lg px-3 py-2 bg-white" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="saveAndSyncMainSheet()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-3.5 py-2 rounded-lg cursor-pointer">💾 লিংক সংরক্ষণ ও সিঙ্ক করুন</button>
+              <label class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3.5 py-2 rounded-lg cursor-pointer">
+                📂 মূল CSV/Excel আপলোড
+                <input type="file" accept=".csv,.xlsx,.xls" onchange="handleMainFileUpload(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- অ্যাডমিন ড্যাশবোর্ডে মেধাক্রম অনুযায়ী ফলাফল দেখা ও প্রিন্ট -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-emerald-950">🏆 মেধাক্রম অনুযায়ী ফলাফল তালিকা (অ্যাডমিন)</h4>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adm-merit-class" onchange="renderAdminMeritPreview()" class="border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white font-bold">
+                  <option value="৬ষ্ঠ শ্রেণি">৬ষ্ঠ শ্রেণি</option>
+                  <option value="৭ম শ্রেণি">৭ম শ্রেণি</option>
+                  <option value="৮ম শ্রেণি">৮ম শ্রেণি</option>
+                  <option value="৯ম শ্রেণি">৯ম শ্রেণি</option>
+                  <option value="১০ম শ্রেণি" selected>১০ম শ্রেণি</option>
+                </select>
+                <button type="button" onclick="openAdminMeritSheetModal()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">🖨️ প্রিন্ট / PDF / JPG</button>
+              </div>
+            </div>
+            <div id="adm-merit-preview-box" class="overflow-x-auto bg-white border border-emerald-200 rounded-lg p-2 max-h-72"></div>
+          </div>
+
+          <div class="bg-white border border-sky-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-sky-950">শ্রেণিভিত্তিক ফলাফল (Publish / Not Published + মুছে ফেলার ✕ + CSV/Excel আপলোড):</h4>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="setAllClassPublishStatus('Published')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg cursor-pointer">সব Publish</button>
+                <button type="button" onclick="setAllClassPublishStatus('Not Published')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg cursor-pointer">সব Not Published</button>
+              </div>
+            </div>
+            <div id="admin-class-results-rows" class="grid grid-cols-1 gap-2.5"></div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="saveAndSyncAllClassSheets()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">💾 শ্রেণিভিত্তিক লিংক ও Publish স্ট্যাটাস সংরক্ষণ/সিঙ্ক করুন</button>
+              <button type="button" onclick="openSampleMarksheetPreview()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">🧾 নমুনা মার্কশিট প্রিভিউ দেখুন</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- সেকশন ২: প্রবেশপত্র (ল্যান্ডস্কেপ ৪টি) ও সিট প্ল্যান (পোর্ট্রেট ১৫টি) -->
+        <div id="adm-sec-pdfs" class="hidden space-y-4">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-3">
+            <h4 class="font-bold text-sm text-sky-950">📄 অফিশিয়াল প্রবেশপত্র (A4 ল্যান্ডস্কেপে ৪টি/পাতা) ও পরীক্ষার সিট প্ল্যান (A4 পোর্ট্রেটে ১৫টি/পাতা)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold mb-1">ডকুমেন্টের ধরন</label>
+                <select id="pdf-doc-type" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold">
+                  <option value="admit-blank">খালি প্রবেশপত্র (ল্যান্ডস্কেপ, ৪টি/পাতা)</option>
+                  <option value="admit-filled">শিক্ষার্থীর নাম ও রোলসহ প্রবেশপত্র (ল্যান্ডস্কেপ, ৪টি/পাতা)</option>
+                  <option value="seatplan-15">পরীক্ষার সিট প্ল্যান (পোর্ট্রেট, ১৫টি/A4 পাতা)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">শ্রেণি</label>
+                <select id="pdf-doc-class" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold">
+                  <option value="৬ষ্ঠ শ্রেণি">৬ষ্ঠ শ্রেণি</option>
+                  <option value="৭ম শ্রেণি">৭ম শ্রেণি</option>
+                  <option value="৮ম শ্রেণি">৮ম শ্রেণি</option>
+                  <option value="৯ম শ্রেণি">৯ম শ্রেণি</option>
+                  <option value="১০ম শ্রেণি" selected>১০ম শ্রেণি</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">পরীক্ষার নাম</label>
+                <input type="text" id="pdf-exam-name" value="বার্ষিক পরীক্ষা - ২০২৬ খ্রি." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">শাখা</label>
+                <input type="text" id="pdf-section-name" value="ক" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">বিভাগ (Group)</label>
+                <input type="text" id="pdf-group-name" value="সাধারণ" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">শিক্ষার্থীর নাম (ঐচ্ছিক)</label>
+                <input type="text" id="pdf-student-name" placeholder="নাম লিখলে প্রবেশপত্রে বসবে" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">শুরুর রোল নং (সিট প্ল্যান)</label>
+                <input type="number" id="seatplan-start-roll" value="1" min="1" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">শেষ রোল নং (সিট প্ল্যান)</label>
+                <input type="number" id="seatplan-end-roll" value="15" min="1" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">সিট প্ল্যান নাম তালিকা (ঐচ্ছিক: রোল, নাম)</label>
+                <input type="text" id="seatplan-names-list" placeholder="1, তানভীর; 2, নুসরাত" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+              </div>
+            </div>
+            <button onclick="generateAdminBulkDocument()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">🖨️ প্রবেশপত্র / সিট প্ল্যান তৈরি ও প্রিভিউ দেখুন</button>
+          </div>
+        </div>
+
+        <!-- সেকশন ৩: শিক্ষার্থী পরিসংখ্যান -->
+        <div id="adm-sec-stats" class="hidden space-y-3">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse border border-slate-300 text-center">
+              <thead class="bg-sky-800 text-white">
+                <tr>
+                  <th class="border border-slate-700 p-2">শ্রেণি</th>
+                  <th class="border border-slate-700 p-2">ছাত্র</th>
+                  <th class="border border-slate-700 p-2">ছাত্রী</th>
+                  <th class="border border-slate-700 p-2">ইসলাম</th>
+                  <th class="border border-slate-700 p-2">হিন্দু</th>
+                  <th class="border border-slate-700 p-2">বৌদ্ধ</th>
+                  <th class="border border-slate-700 p-2">খ্রিষ্টান</th>
+                </tr>
+              </thead>
+              <tbody id="admin-stats-tbody"></tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveAdminStudentStats()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">💾 পরিসংখ্যান সংরক্ষণ</button>
+          </div>
+        </div>
+
+        <!-- সেকশন ৪: লোগো, ব্যানার জলছাপ, বাণী ও পাসওয়ার্ড -->
+        <div id="adm-sec-messages" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-sky-50 border border-sky-200 rounded-xl p-4">
+            <div>
+              <label class="block font-bold mb-1">বিদ্যালয়ের লোগো URL (হেডার ও ডকুমেন্ট জলছাপ)</label>
+              <input type="text" id="adm-logo-url" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">মূল ব্যানার জলছাপ ছবির URL (বিদ্যালয়ের ছবি)</label>
+              <input type="text" id="adm-banner-watermark-url" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">সভাপতির নাম</label>
+              <input type="text" id="adm-pres-name" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">সভাপতির ছবির URL</label>
+              <input type="text" id="adm-pres-img" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1">সভাপতির বাণী</label>
+              <textarea id="adm-pres-msg" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">প্রধান শিক্ষকের নাম</label>
+              <input type="text" id="adm-hm-name" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">প্রধান শিক্ষকের ছবির URL</label>
+              <input type="text" id="adm-hm-img" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1">প্রধান শিক্ষকের বাণী</label>
+              <textarea id="adm-hm-msg" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white"></textarea>
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap gap-2">
+              <button onclick="saveAdminMessages()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">💾 লোগো, ব্যানার জলছাপ ও বাণী সংরক্ষণ</button>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5">
+            <h4 class="font-bold text-sm text-amber-950">🔑 অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড পরিবর্তন করুন</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold mb-1">নতুন ইউজারনেম</label>
+                <input type="text" id="adm-new-username" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" placeholder="admin" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">নতুন পাসওয়ার্ড</label>
+                <input type="password" id="adm-new-password" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" placeholder="নতুন পাসওয়ার্ড লিখুন" />
+              </div>
+            </div>
+            <button onclick="saveAdminCredentials()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">🔐 ইউজারনেম ও পাসওয়ার্ড আপডেট করুন</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ওপেনিং ফুল-স্ক্রিন পপআপ ব্যানার মডাল -->
+  <div id="opening-popup-modal" class="fixed inset-0 bg-slate-950/85 z-[9998] hidden items-center justify-center p-3 sm:p-6 no-print">
+    <div class="relative bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-hidden border-2 border-amber-400 flex flex-col">
+      <div class="bg-sky-950 text-white px-4 py-2.5 flex items-center justify-between gap-2">
+        <span id="opening-popup-title" class="font-bold text-sm sm:text-base truncate">📢 বিশেষ ঘোষণা</span>
+        <button onclick="closeOpeningPopup()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer shrink-0">✕ বন্ধ করুন</button>
+      </div>
+      <div id="opening-popup-body" class="p-3 sm:p-5 overflow-y-auto flex-1 bg-slate-900/5 text-center space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // ======= স্থায়ী Published CSV লিংকসমূহ (সব ডিভাইস ও ইনকগনিটোতে কাজ করবে) =======
+    const DEFAULT_MAIN_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTw3PboY-GANd7uAVz1uyxphr-p2pDFL3_EhJwi715Y4iLRU4hKVG3MNr2NLsOcFEvByWGgfTVaGswC/pub?gid=351940334&single=true&output=csv';
+    const DEFAULT_ADMISSION_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTw3PboY-GANd7uAVz1uyxphr-p2pDFL3_EhJwi715Y4iLRU4hKVG3MNr2NLsOcFEvByWGgfTVaGswC/pub?gid=296773321&single=true&output=csv';
+    const DEFAULT_CLASS_SHEET_URLS = {
+      '৬ষ্ঠ শ্রেণি': '',
+      '৭ম শ্রেণি': '',
+      '৮ম শ্রেণি': '',
+      '৯ম শ্রেণি': '',
+      '১০ম শ্রেণি': ''
+    };
+    const DEFAULT_ADMISSION_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhhFIxsm_17tfvSPDWAzaBbwc9a13HJg0pVVxx4Ag_OQM-qcILIJ4qWkMhUJwUOPH4/exec';
+    const CLASS_LIST = ['৬ষ্ঠ শ্রেণি', '৭ম শ্রেণি', '৮ম শ্রেণি', '৯ম শ্রেণি', '১০ম শ্রেণি'];
+
+    let currentDocOrientation = 'portrait';
+
+    const DEFAULT_PORTAL_DATA = {
+      mainSheetUrl: DEFAULT_MAIN_SHEET_URL,
+      logoUrl: '',
+      bannerWatermarkUrl: '',
+      messages: {
+        hmName: 'বিধান কুমার মিত্র',
+        hmImg: '',
+        hmText: 'সুশৃঙ্খল পরিবেশ, মানসম্মত পাঠদান এবং আধুনিক প্রযুক্তির সমন্বয়ে শিক্ষার্থীদের সুনাগরিক হিসেবে গড়ে তোলাই আমাদের অঙ্গীকার।',
+        presName: 'দিলীপ কুমার চৌধুরী',
+        presImg: '',
+        presText: 'ঐতিহ্যবাহী জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়ের সার্বিক অগ্রগতি ও শিক্ষার মানোন্নয়নে সকলের সহযোগিতা কামনা করছি।'
+      },
+      studentStats: [
+        { className: '৬ষ্ঠ শ্রেণি', boys: 23, girls: 14, islam: 17, hindu: 17, buddhist: 3, christian: 0 },
+        { className: '৭ম শ্রেণি', boys: 26, girls: 18, islam: 21, hindu: 18, buddhist: 5, christian: 0 },
+        { className: '৮ম শ্রেণি', boys: 25, girls: 16, islam: 22, hindu: 14, buddhist: 5, christian: 0 },
+        { className: '৯ম শ্রেণি', boys: 24, girls: 16, islam: 21, hindu: 14, buddhist: 5, christian: 0 },
+        { className: '১০ম শ্রেণি', boys: 22, girls: 15, islam: 20, hindu: 13, buddhist: 4, christian: 0 }
+      ],
+      admissionScriptUrl: DEFAULT_ADMISSION_SCRIPT_URL,
+      classResultSheets: { ...DEFAULT_CLASS_SHEET_URLS },
+      classResultImages: { '৬ষ্ঠ শ্রেণি': [], '৭ম শ্রেণি': [], '৮ম শ্রেণি': [], '৯ম শ্রেণি': [], '১০ম শ্রেণি': [] },
+      classResultExamNames: {
+        '৬ষ্ঠ শ্রেণি': 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.',
+        '৭ম শ্রেণি': 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.',
+        '৮ম শ্রেণি': 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.',
+        '৯ম শ্রেণি': 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.',
+        '১০ম শ্রেণি': 'নির্বাচনি পরীক্ষা - ২০২৬ খ্রি.'
+      },
+      classResultStatus: { '৬ষ্ঠ শ্রেণি': 'Published', '৭ম শ্রেণি': 'Published', '৮ম শ্রেণি': 'Published', '৯ম শ্রেণি': 'Published', '১০ম শ্রেণি': 'Published' },
+      classResultRecords: [],
+      sheetRows: []
+    };
+
+    const NAV_CONFIG = [
+      { id: 'home', label: 'হোম', subTabs: ['বিদ্যালয়ের পরিচিতি', 'ইতিহাস ও ঐতিহ্য', 'লক্ষ্য ও উদ্দেশ্য', 'ভৌত অবকাঠামো'] },
+      { id: 'admin', label: 'প্রশাসন', subTabs: ['সভাপতির বাণী', 'প্রধান শিক্ষকের বাণী', 'ম্যানেজিং কমিটি', 'প্রশাসনিক তথ্য'] },
+      { id: 'teachers', label: 'শিক্ষক ও কর্মচারী', subTabs: ['বর্তমান শিক্ষকবৃন্দ', 'কর্মচারীবৃন্দ'] },
+      { id: 'students', label: 'শিক্ষার্থী কর্নার', subTabs: ['শিক্ষার্থী পরিসংখ্যান', 'ভর্তি তথ্য', 'পোশাক ও নিয়মাবলি'] },
+      { id: 'results', label: 'পরীক্ষার ফলাফল', subTabs: ['ফলাফলের সারসংক্ষেপ', 'ব্যক্তিগত মার্কশিট', 'শ্রেণিভিত্তিক JPG ফলাফল'] },
+      { id: 'notices', label: 'নোটিশ বোর্ড', subTabs: ['সকল নোটিশ', 'জরুরি নোটিশ', 'সাধারণ নোটিশ', 'পরীক্ষার রুটিন'] },
+      { id: 'gallery', label: 'গ্যালারি', subTabs: ['সকল ছবি', 'বিদ্যালয় ও ল্যাব', 'অনুষ্ঠান ও কার্যক্রম'] },
+      { id: 'contact', label: 'যোগাযোগ', subTabs: ['ঠিকানা ও অবস্থান', 'অভিযোগ ও মতামত'] }
+    ];
+
+    let portalData = loadPortalData();
+    let activeMainTab = 'home';
+    let activeSubTab = NAV_CONFIG[0].subTabs[0];
+    let isAdminLoggedIn = sessionStorage.getItem('jbc_admin_logged_in') === 'true';
+    let secretClickCount = 0;
+    let secretClickTimer = null;
+
+    function normBn(str) { return String(str || '').replace(/য়/g, 'য়').replace(/ড়/g, 'ড়').replace(/ঢ়/g, 'ঢ়').trim(); }
+    function toBanglaDigits(val) {
+      const map = { '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯' };
+      return String(val ?? '').replace(/[0-9]/g, ch => map[ch] || ch);
+    }
+    function normalizeDigits(val) {
+      const map = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+      return String(val ?? '').replace(/[০-৯]/g, ch => map[ch] || ch);
+    }
+
+    function setPrintPageMode(mode = 'portrait') {
+      currentDocOrientation = mode === 'landscape' ? 'landscape' : 'portrait';
+      const styleEl = document.getElementById('dynamic-print-page-style');
+      if (styleEl) styleEl.textContent = `@page { size: A4 ${currentDocOrientation}; margin: 7mm; }`;
+    }
+
+    function chunkArray(arr, size) {
+      const out = [];
+      for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+      return out;
+    }
+
+    function loadPortalData() {
+      try {
+        const raw = localStorage.getItem('jbc_portal_data_v7');
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
+        const parsed = JSON.parse(raw);
+        const mergedClassSheets = { ...DEFAULT_CLASS_SHEET_URLS };
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA)),
+          ...parsed,
+          mainSheetUrl: (parsed.mainSheetUrl && String(parsed.mainSheetUrl).trim()) || DEFAULT_MAIN_SHEET_URL,
+          admissionScriptUrl: (parsed.admissionScriptUrl && String(parsed.admissionScriptUrl).trim()) || DEFAULT_ADMISSION_SCRIPT_URL,
+          messages: { ...DEFAULT_PORTAL_DATA.messages, ...(parsed.messages || {}) },
+          studentStats: Array.isArray(parsed.studentStats) && parsed.studentStats.length ? parsed.studentStats : DEFAULT_PORTAL_DATA.studentStats,
+          classResultSheets: mergedClassSheets,
+          classResultImages: { ...DEFAULT_PORTAL_DATA.classResultImages, ...(parsed.classResultImages || {}) },
+          classResultExamNames: { ...DEFAULT_PORTAL_DATA.classResultExamNames, ...(parsed.classResultExamNames || {}) },
+          classResultStatus: { ...DEFAULT_PORTAL_DATA.classResultStatus, ...(parsed.classResultStatus || {}) },
+          classResultRecords: Array.isArray(parsed.classResultRecords) ? parsed.classResultRecords : [],
+          sheetRows: Array.isArray(parsed.sheetRows) ? parsed.sheetRows : []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
+      }
+    }
+
+    function savePortalData() {
+      try {
+        localStorage.setItem('jbc_portal_data_v7', JSON.stringify(portalData));
+        return true;
+      } catch (e) {
+        showTopToast('ব্রাউজার স্টোরেজ পূর্ণ হয়েছে।', 'error');
+        return false;
+      }
+    }
+
+    function getAdminCredentials() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('jbc_admin_credentials_v1') || 'null');
+        if (saved && saved.username && saved.password) return saved;
+      } catch (e) {}
+      return { username: 'admin', password: '104164' };
+    }
+
+    function saveAdminCredentials() {
+      const newUser = document.getElementById('adm-new-username')?.value.trim();
+      const newPass = document.getElementById('adm-new-password')?.value.trim();
+      if (!newUser || !newPass) { showTopToast('নতুন ইউজারনেম এবং পাসওয়ার্ড উভয়ই লিখুন।', 'error'); return; }
+      localStorage.setItem('jbc_admin_credentials_v1', JSON.stringify({ username: newUser, password: newPass }));
+      document.getElementById('adm-new-username').value = '';
+      document.getElementById('adm-new-password').value = '';
+      showTopToast('নতুন ইউজারনেম ও পাসওয়ার্ড সংরক্ষিত হয়েছে!', 'success');
+    }
+
+    function showTopToast(message, type = 'info') {
+      const container = document.getElementById('top-toast-container');
+      if (!container) return;
+      const palette = { success: 'bg-emerald-700 text-white border-emerald-400', error: 'bg-rose-700 text-white border-rose-400', info: 'bg-sky-900 text-white border-sky-400' };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border-2 px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 w-full ${palette[type] || palette.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 5500);
+    }
+
+    function handleSecretAdminTrigger(sourceLabel = '') {
+      if (isAdminLoggedIn) { openAdminDashboard(); return; }
+      secretClickCount += 1;
+      clearTimeout(secretClickTimer);
+      if (secretClickCount >= 5) {
+        secretClickCount = 0;
+        openAdminModal();
+        showTopToast(`অ্যাডমিন লগইন খোলা হয়েছে (${sourceLabel})`, 'info');
+      } else {
+        secretClickTimer = setTimeout(() => { secretClickCount = 0; }, 1800);
+      }
+    }
+
+    function convertDriveImageUrl(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      if (raw.startsWith('data:image/')) return raw;
+      const fileMatch = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch && fileMatch[1]) return `https://lh3.googleusercontent.com/d/${fileMatch[1]}=w1600`;
+      const idMatch = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) return `https://lh3.googleusercontent.com/d/${idMatch[1]}=w1600`;
+      return raw;
+    }
+
+    function normalizeGoogleSheetCsvUrl(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      if (/output=csv/i.test(raw)) return raw;
+      const idMatch = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (idMatch && idMatch[1]) {
+        const gidMatch = raw.match(/[?&#]gid=(\d+)/);
+        const gidPart = gidMatch ? `&gid=${gidMatch[1]}` : '';
+        return `https://docs.google.com/spreadsheets/d/${idMatch[1]}/export?format=csv${gidPart}`;
+      }
+      return raw;
+    }
+
+    function parseCSVText(text) {
+      const rows = []; let row = []; let cur = ''; let inQuotes = false;
+      const src = String(text || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i], next = src[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cur.trim()); cur = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(cur.trim()); rows.push(row); row = []; cur = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
+          else cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) { row.push(cur.trim()); rows.push(row); }
+      return rows.filter(r => r.some(cell => cell !== ''));
+    }
+
+    let lastSyncErrorSummary = '';
+
+    async function fetchWithSheetFallbacks(rawUrl) {
+      const normalized = normalizeGoogleSheetCsvUrl(rawUrl);
+      if (!normalized) throw new Error('লিংক খালি');
+      const sep = normalized.includes('?') ? '&' : '?';
+      const directUrl = `${normalized}${sep}_ts=${Date.now()}`;
+      const candidates = [
+        directUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(normalized)}`,
+        `https://corsproxy.io/?${encodeURIComponent(normalized)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(normalized)}`
+      ];
+      let lastErr = 'Failed to fetch';
+      for (const target of candidates) {
+        try {
+          const controller = new AbortController();
+          const tId = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(target, { cache: 'no-store', signal: controller.signal });
+          clearTimeout(tId);
+          if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
+          const txt = await res.text();
+          if (txt && txt.trim().length > 10 && !/^\s*<!doctype html>/i.test(txt.trim())) return txt;
+          lastErr = 'HTML/খালি রেসপন্স';
+        } catch (e) {
+          lastErr = e?.name === 'AbortError' ? 'Timeout' : (e?.message || 'CORS/নেটওয়ার্ক ব্লক');
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    function resolveUpperGroupSubjects(groupRaw) {
+      const g = String(groupRaw || '').toUpperCase();
+      if (g.includes('SCIENCE')) return ['বাংলাদেশ ও বিশ্বপরিচয়', 'পদার্থবিজ্ঞান', 'রসায়ন', 'জীববিজ্ঞান', 'উচ্চতর গণিত / কৃষিশিক্ষা'];
+      if (g.includes('BUSINESS')) return ['সাধারণ বিজ্ঞান', 'হিসাববিজ্ঞান', 'ফিন্যান্স ও ব্যাংকিং', 'ব্যবসায় উদ্যোগ', 'কৃষিশিক্ষা / গার্হস্থ্য'];
+      if (g.includes('HUMANITIES')) return ['সাধারণ বিজ্ঞান', 'ভূগোল ও পরিবেশ', 'পৌরনীতি ও নাগরিকতা', 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 'কৃষিশিক্ষা / গার্হস্থ্য'];
+      return ['বিজ্ঞান / বাওবি', 'পদার্থ / হিসাব / ভূগোল', 'রসায়ন / ফিন্যান্স / পৌরনীতি', 'জীববিজ্ঞান / ব্য. উদ্যোগ / ইতিহাস', 'কৃষি / গার্হস্থ্য / উচ্চতর গণিত'];
+    }
+
+    function parseResultSheetMatrix(rows, className) {
+      if (!Array.isArray(rows) || rows.length < 2) return [];
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 6); i++) {
+        const line = rows[i].map(c => String(c || '').trim().toLowerCase()).join('|');
+        if (/(roll|রোল|ক্রমিক)/.test(line) && /(name|নাম|student)/.test(line)) { headerIdx = i; break; }
+      }
+      if (headerIdx === -1) headerIdx = 0;
+      const headers = rows[headerIdx].map(h => String(h || '').trim());
+      const findCol = (rxs, fb = -1) => { for (const rx of rxs) { const idx = headers.findIndex(h => rx.test(h)); if (idx !== -1) return idx; } return fb; };
+      const rollCol = findCol([/^(roll|roll\s*no|রোল|রোল\s*নং|ক্রমিক|ক্রমিক\s*নং)$/i], 0);
+      const nameCol = findCol([/^(name|student\s*name|শিক্ষার্থীর\s*নাম|নাম)$/i], 1);
+      const secCol = findCol([/^(section|group|শাখা|বিভাগ)$/i], -1);
+      const totalCol = findCol([/^(total|total\s*marks|grand\s*total|মোট|সর্বমোট|মোট\s*নম্বর|প্রাপ্ত\s*নম্বর)$/i], -1);
+      const gpaCol = findCol([/^(gpa|cgpa|জিপিএ|জি\.?\s*পি\.?\s*এ\.?)$/i], -1);
+      const gradeCol = findCol([/^(grade|letter\s*grade|lg|গ্রেড|লেটার\s*গ্রেড)$/i], -1);
+      const meritCol = findCol([/^(merit|position|rank|মেধাক্রম|মেধাস্থান|স্থান)$/i], -1);
+      const failCol = findCol([/^(fail|failed|failed\s*subjects|অকৃতকার্য|ফেলকৃত\s*বিষয়)$/i], -1);
+
+      const records = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+        const rawRoll = normalizeDigits(String(r[rollCol] ?? '').trim());
+        const rawName = String(r[nameCol] ?? '').trim();
+        if (!rawRoll && !rawName) continue;
+        if (/^(roll|রোল|total|মোট|গড়|average)$/i.test(rawRoll)) continue;
+        records.push({
+          id: `${className}-${rawRoll || i}`,
+          class: className,
+          roll: rawRoll || String(i - headerIdx),
+          name: rawName || 'শিক্ষার্থী',
+          section: secCol >= 0 ? String(r[secCol] ?? '').trim() : 'সাধারণ',
+          totalMarks: totalCol >= 0 ? normalizeDigits(String(r[totalCol] ?? '-').trim()) : '-',
+          gpa: gpaCol >= 0 ? normalizeDigits(String(r[gpaCol] ?? '-').trim()) : '-',
+          lg: gradeCol >= 0 ? String(r[gradeCol] ?? '-').trim() : '-',
+          merit: meritCol >= 0 ? normalizeDigits(String(r[meritCol] ?? '-').trim()) : '-',
+          failedSubjects: failCol >= 0 ? normalizeDigits(String(r[failCol] ?? '0').trim()) : '0',
+          remarks: '',
+          subjects: []
+        });
+      }
+      return records;
+    }
+
+    function sortRecordsByMerit(list) {
+      return [...(list || [])].sort((a, b) => {
+        const ra = parseInt(normalizeDigits(a.merit || ''), 10), rb = parseInt(normalizeDigits(b.merit || ''), 10);
+        if (!isNaN(ra) && ra > 0 && !isNaN(rb) && rb > 0 && ra !== rb) return ra - rb;
+        const ga = parseFloat(normalizeDigits(a.gpa || '')), gb = parseFloat(normalizeDigits(b.gpa || ''));
+        if (!isNaN(ga) && !isNaN(gb) && ga !== gb) return gb - ga;
+        const ta = parseFloat(normalizeDigits(a.totalMarks || '')), tb = parseFloat(normalizeDigits(b.totalMarks || ''));
+        if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return tb - ta;
+        return (parseInt(normalizeDigits(a.roll || '9999'), 10) || 9999) - (parseInt(normalizeDigits(b.roll || '9999'), 10) || 9999);
+      });
+    }
+
+    function canonicalSubTabName(rawLabel) {
+      const s = normBn(rawLabel);
+      if (/পরিচিতি/i.test(s)) return 'বিদ্যালয়ের পরিচিতি';
+      if (/ইতিহাস|ঐতিহ্য/i.test(s)) return 'ইতিহাস ও ঐতিহ্য';
+      if (/লক্ষ্য|উদ্দেশ্য/i.test(s)) return 'লক্ষ্য ও উদ্দেশ্য';
+      if (/অবকাঠামো/i.test(s)) return 'ভৌত অবকাঠামো';
+      if (/সভাপতির\s*বাণী/i.test(s)) return 'সভাপতির বাণী';
+      if (/প্রধান\s*শিক্ষকের\s*বাণী/i.test(s)) return 'প্রধান শিক্ষকের বাণী';
+      if (/ম্যানেজিং\s*কমিটি/i.test(s)) return 'ম্যানেজিং কমিটি';
+      if (/প্রশাসনিক\s*তথ্য/i.test(s)) return 'প্রশাসনিক তথ্য';
+      if (/ভর্তি/i.test(s)) return 'ভর্তি তথ্য';
+      if (/পোশাক|নিয়মাবলি|নিয়মাবলি/i.test(s)) return 'পোশাক ও নিয়মাবলি';
+      return String(rawLabel || '').trim();
+    }
+
+    function splitMultipleImageUrls(raw) {
+      return String(raw || '').split(/[|\n,]+/).map(s => s.trim()).filter(s => s && (/^https?:\/\//i.test(s) || s.startsWith('data:image/')));
+    }
+
+    function mapSheetRowToPortalItem(cols) {
+      const c0 = String(cols[0] || '').trim(), c1 = String(cols[1] || '').trim(), c2 = String(cols[2] || '').trim(),
+            c3 = String(cols[3] || '').trim(), c4 = String(cols[4] || '').trim(), c5 = String(cols[5] || '').trim(),
+            c6 = String(cols[6] || '').trim(), c7 = String(cols[7] || '').trim();
+      if (/not\s*published/i.test(c5) || /not\s*published/i.test(c6)) return null;
+      const imgs = [];
+      [c5, c4, c3, c2].forEach(v => splitMultipleImageUrls(v).forEach(u => { if (!imgs.includes(u)) imgs.push(u); }));
+      const possibleImage = imgs[0] || '';
+      if (/বিদ্যালয়ের\s*লোগো|বিদ্যালয়ের\s*লোগো|logo/i.test(`${c0} ${c1}`)) { if (possibleImage) portalData.logoUrl = possibleImage; return null; }
+      if (/ব্যানার|banner|watermark|জলছাপ/i.test(`${c0} ${c1}`)) { if (possibleImage) portalData.bannerWatermarkUrl = possibleImage; return null; }
+      if (/পপআপ|popup|বিশেষ\s*ঘোষণা/i.test(`${c0} ${c1}`)) return { mainTab: 'popup', subTab: 'পপআপ', title: c2 || c1 || 'বিশেষ ঘোষণা', subtitle: c3, details: c4, imageUrl: possibleImage, imageUrls: imgs, urgent: true };
+      if (/গ্যালারি|gallery/i.test(`${c0} ${c1}`) && possibleImage) return { mainTab: 'gallery', subTab: /ল্যাব|lab|ভবন|campus/i.test(`${c1} ${c2} ${c3} ${c4}`) ? 'বিদ্যালয় ও ল্যাব' : 'অনুষ্ঠান ও কার্যক্রম', title: c2 || c1 || 'গ্যালারি ছবি', subtitle: c3 || '২০২৬', details: c4, imageUrl: possibleImage, urgent: false };
+      if (/সভাপতির\s*বাণী/i.test(`${c0} ${c1}`)) { portalData.messages.presName = c1 && !/সভাপতির/i.test(c1) ? c1 : portalData.messages.presName; portalData.messages.presText = c4 || c3 || portalData.messages.presText; if (possibleImage) portalData.messages.presImg = possibleImage; return null; }
+      if (/প্রধান\s*শিক্ষকের\s*বাণী/i.test(`${c0} ${c1}`)) { portalData.messages.hmName = c1 && !/প্রধান\s*শিক্ষকের/i.test(c1) ? c1 : portalData.messages.hmName; portalData.messages.hmText = c4 || c3 || portalData.messages.hmText; if (possibleImage) portalData.messages.hmImg = possibleImage; return null; }
+      if (/শিক্ষক|কর্মচার[ীি]/i.test(`${c0} ${c1}`)) {
+        const isStaff = /কর্মচার[ীি]/i.test(`${c0} ${c1} ${c2}`);
+        return { mainTab: 'teachers', subTab: isStaff ? 'কর্মচারীবৃন্দ' : 'বর্তমান শিক্ষকবৃন্দ', title: c2 || c1 || 'নাম', subtitle: c3 || (isStaff ? 'কর্মচারী' : 'সহকারী শিক্ষক'), details: c4, imageUrl: possibleImage, urgent: false };
+      }
+      if (/নোটিশ/i.test(`${c0} ${c1}`)) return { mainTab: 'notices', subTab: c1.includes('জরুরি') ? 'জরুরি নোটিশ' : (c1.includes('রুটিন') ? 'পরীক্ষার রুটিন' : 'সাধারণ নোটিশ'), title: c2 || c1 || 'নোটিশ', subtitle: c3 || '২০২৬', details: c4 || c3 || '', imageUrl: possibleImage, imageUrls: imgs, urgent: /yes|জরুরি/i.test(`${c1} ${c7}`) };
+      if (!c1 && !c2 && !c3) return null;
+      return { mainTab: 'home', subTab: canonicalSubTabName(`${c1} ${c0}`), title: c2 || c1, subtitle: c1, details: c4 || c3 || '', imageUrl: possibleImage, urgent: false };
+    }
+
+    async function syncSingleClassResultSheet(cls, rawUrl, silent = false) {
+      if (!rawUrl) return 0;
+      try {
+        const text = await fetchWithSheetFallbacks(rawUrl);
+        const parsedRecords = parseResultSheetMatrix(parseCSVText(text), cls);
+        if (!parsedRecords.length) return 0;
+        portalData.classResultRecords = [...(portalData.classResultRecords || []).filter(r => r.class !== cls), ...parsedRecords];
+        savePortalData();
+        if (!silent) showTopToast(`${cls}-এর ${toBanglaDigits(parsedRecords.length)} জনের ফলাফল সিঙ্ক হয়েছে!`, 'success');
+        return parsedRecords.length;
+      } catch (err) {
+        if (!silent) showTopToast(`${cls} সিঙ্ক ব্যর্থ: ${err.message}`, 'error');
+        return 0;
+      }
+    }
+
+    let isSyncRunning = false;
+    let globalAdmissionCount = 0;
+
+    async function fetchGlobalAdmissionCount() {
+      const url = (DEFAULT_ADMISSION_SHEET_CSV_URL || '').trim();
+      if (!url) return 0;
+      try {
+        const csvText = await fetchWithSheetFallbacks(url);
+        const rows = parseCSVText(csvText);
+        const dataRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
+        globalAdmissionCount = dataRows.length;
+        return globalAdmissionCount;
+      } catch (e) {
+        return globalAdmissionCount;
+      }
+    }
+
+    async function syncAllSheets(options = { silentToast: false }) {
+      if (isSyncRunning) return 0;
+      isSyncRunning = true;
+      let syncedCount = 0;
+      const errors = [];
+      try {
+        if (portalData.mainSheetUrl) {
+          try {
+            const csvText = await fetchWithSheetFallbacks(portalData.mainSheetUrl);
+            const rows = [];
+            parseCSVText(csvText).slice(1).forEach(cols => { const m = mapSheetRowToPortalItem(cols); if (m) rows.push(m); });
+            portalData.sheetRows = rows;
+            syncedCount++;
+          } catch (e) {
+            errors.push(`মূল শিট: ${e.message}`);
+          }
+        }
+        for (const cls of CLASS_LIST) {
+          const u = portalData.classResultSheets?.[cls];
+          if (u) {
+            try {
+              const text = await fetchWithSheetFallbacks(u);
+              const parsedRecords = parseResultSheetMatrix(parseCSVText(text), cls);
+              if (parsedRecords.length) {
+                portalData.classResultRecords = [...(portalData.classResultRecords || []).filter(r => r.class !== cls), ...parsedRecords];
+                syncedCount++;
+              }
+            } catch (e) {
+              errors.push(`${cls}: ${e.message}`);
+            }
+          }
+        }
+        await fetchGlobalAdmissionCount();
+        lastSyncErrorSummary = errors.length ? errors[0] : '';
+        savePortalData();
+        renderAll();
+        updateAdminSyncIndicators();
+        if (activeMainTab === 'students' && activeSubTab === 'ভর্তি তথ্য') updateAdmissionSerialNumber();
+        if (activeMainTab === 'results') onResultClassChange();
+        if (!options.silentToast) {
+          if (syncedCount > 0) {
+            showTopToast(`মোট ${toBanglaDigits(syncedCount)}টি গুগল শিট সিঙ্ক হয়েছে!`, 'success');
+          } else {
+            const hint = window.location.protocol === 'file:'
+              ? 'Edge-এ file:// থেকে CORS ব্লক হতে পারে; Netlify/লাইভ সার্ভারে খুলুন।'
+              : (lastSyncErrorSummary || 'শীট ডাটা লোড করা যায়নি।');
+            showTopToast(`সিঙ্ক ব্যর্থ: ${hint}`, 'error');
+          }
+        }
+      } finally { isSyncRunning = false; }
+      return syncedCount;
+    }
+
+    // ======= ভর্তি আবেদন: শিক্ষাবর্ষ (২০২৬ / ২০২৭), অটো ফর্ম নম্বর ও কঠোর ভ্যালিডেশন =======
+    function getRomanClassCode(className) {
+      return { '৬ষ্ঠ শ্রেণি': 'VI', '৭ম শ্রেণি': 'VII', '৮ম শ্রেণি': 'VIII', '৯ম শ্রেণি': 'IX', '১০ম শ্রেণি': 'X' }[className] || 'VI';
+    }
+
+    function populateAdmissionSessionYears() {
+      const sel = document.getElementById('admission-session-year');
+      if (!sel) return;
+      const cur = new Date().getFullYear();
+      const next = cur + 1;
+      sel.innerHTML = [cur, next].map((yr, idx) => `<option value="${yr}" ${idx === 1 ? 'selected' : ''}>${toBanglaDigits(yr)}</option>`).join('');
+    }
+
+    function updateAdmissionSerialNumber() {
+      const yearEl = document.getElementById('admission-session-year');
+      const clsEl = document.getElementById('admission-target-class');
+      const slEl = document.getElementById('admission-sl-no');
+      const outEl = document.getElementById('admission-form-no');
+      if (!outEl) return;
+      const yr = yearEl?.value || String(new Date().getFullYear() + 1);
+      const roman = getRomanClassCode(clsEl?.value || '');
+      const nextSl = Math.max(1, Number(globalAdmissionCount || 0) + 1);
+      if (slEl) slEl.value = String(nextSl);
+      const slPart = String(nextSl).padStart(2, '0');
+      outEl.value = `JBCHS/${yr}/${roman}/${slPart}`;
+    }
+
+    function attachAdmissionLanguageFilters() {
+      document.querySelectorAll('#online-admission-form [data-lang="bn"]').forEach(el => {
+        el.addEventListener('input', () => { el.value = el.value.replace(/[^\u0980-\u09FF\s.\-]/g, ''); });
+      });
+      document.querySelectorAll('#online-admission-form [data-lang="en"]').forEach(el => {
+        el.addEventListener('input', () => { el.value = el.value.replace(/[^A-Za-z\s.'\-]/g, ''); });
+      });
+      ['birthRegNo', 'fatherNid', 'motherNid', 'phone'].forEach(name => {
+        const el = document.querySelector(`#online-admission-form [name="${name}"]`);
+        if (el) el.addEventListener('input', () => { el.value = normalizeDigits(el.value).replace(/[^0-9]/g, ''); });
+      });
+    }
+
+    function validateAdmissionFormStrict(d) {
+      const bnOnly = /^[\u0980-\u09FF\s.\-]+$/;
+      const enOnly = /^[A-Za-z\s.'\-]+$/;
+      const nidRx = /^([0-9]{10}|[0-9]{13}|[0-9]{17})$/;
+      if (!d.sessionYear) return 'শিক্ষাবর্ষ নির্বাচন করুন।';
+      if (!d.targetClass) return 'ভর্তি ইচ্ছুক শ্রেণি নির্বাচন করুন।';
+      if (!bnOnly.test(d.studentNameBn || '') || !bnOnly.test(d.fatherNameBn || '') || !bnOnly.test(d.motherNameBn || '')) return 'বাংলা নামের ঘরগুলোতে শুধুমাত্র বাংলায় লিখুন।';
+      if (!enOnly.test(d.studentNameEn || '') || !enOnly.test(d.fatherNameEn || '') || !enOnly.test(d.motherNameEn || '')) return 'ইংরেজি নামের ঘরগুলোতে শুধুমাত্র ইংরেজিতে লিখুন।';
+      if (!/^[0-9]{17}$/.test(d.birthRegNo || '')) return 'জন্ম নিবন্ধন নম্বর অবশ্যই ঠিক ১৭ ডিজিটের হতে হবে।';
+      if (!nidRx.test(d.fatherNid || '') || !nidRx.test(d.motherNid || '')) return 'পিতা ও মাতার জাতীয় পরিচয়পত্র নম্বর অবশ্যই ১০, ১৩ অথবা ১৭ ডিজিটের হতে হবে।';
+      if (!/^01[3-9][0-9]{8}$/.test(d.phone || '')) return 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01XXXXXXXXX)।';
+      return null;
+    }
+
+    function updateAdmissionPreview() {
+      const form = document.getElementById('online-admission-form');
+      const box = document.getElementById('admission-live-preview');
+      if (!form || !box) return;
+      const d = Object.fromEntries(new FormData(form).entries());
+      box.innerHTML = `
+        <div class="text-center border-b border-sky-200 pb-2 mb-2">
+          <div class="font-bold text-sky-950 text-sm">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</div>
+          <div class="text-[11px] text-slate-600">ভর্তি আবেদন প্রিভিউ • শিক্ষাবর্ষ: ${toBanglaDigits(d.sessionYear || '')}</div>
+          <div class="text-[11px] font-bold text-rose-700 mt-0.5">ফর্ম নং: ${d.admissionFormNo || 'JBCHS/...'}</div>
+        </div>
+        <div><strong>শ্রেণি:</strong> ${d.targetClass || '—'} | <strong>রক্তের গ্রুপ:</strong> ${d.bloodGroup || '—'}</div>
+        <div><strong>নাম (বাংলা):</strong> ${d.studentNameBn || '—'}</div>
+        <div><strong>নাম (ইংরেজি):</strong> ${d.studentNameEn || '—'}</div>
+        <div><strong>জন্ম তারিখ:</strong> ${d.dob || '—'}</div>
+        <div><strong>জন্ম নিবন্ধন (১৭):</strong> ${d.birthRegNo || '—'}</div>
+        <div><strong>পিতা:</strong> ${d.fatherNameBn || '—'} (${d.fatherNameEn || '—'}) | NID: ${d.fatherNid || '—'}</div>
+        <div><strong>মাতা:</strong> ${d.motherNameBn || '—'} (${d.motherNameEn || '—'}) | NID: ${d.motherNid || '—'}</div>
+        <div><strong>মোবাইল:</strong> ${d.phone || '—'}</div>
+        <div><strong>ঠিকানা:</strong> ${d.address || '—'}</div>
+      `;
+    }
+
+    async function handleAdmissionSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const d = Object.fromEntries(new FormData(form).entries());
+      const errMsg = validateAdmissionFormStrict(d);
+      if (errMsg) { showTopToast(errMsg, 'error'); return; }
+      const scriptUrl = (portalData.admissionScriptUrl || DEFAULT_ADMISSION_SCRIPT_URL || '').trim();
+      const btn = document.getElementById('admission-submit-btn');
+      btn.disabled = true; btn.textContent = '⏳ জমা হচ্ছে...';
+      try {
+        await fetch(scriptUrl, {
+          method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'admission', ...d })
+        });
+        showTopToast(`আবেদন সফলভাবে জমা হয়েছে! ফর্ম নং: ${d.admissionFormNo}`, 'success');
+        form.reset();
+        populateAdmissionSessionYears();
+        updateAdmissionSerialNumber();
+        updateAdmissionPreview();
+      } catch (err) {
+        showTopToast('আবেদন জমা দিতে সমস্যা হয়েছে।', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '✅ ভর্তি আবেদন জমা দিন';
+      }
+    }
+
+    function getSchoolCrestSVG(sizeClass = 'w-14 h-14') {
+      const customLogo = convertDriveImageUrl(portalData.logoUrl);
+      if (customLogo && !customLogo.includes('placehold.co')) return `<img src="${customLogo}" alt="Logo" class="${sizeClass} rounded-full object-contain aspect-square" />`;
+      return `<svg viewBox="0 0 220 220" class="${sizeClass} rounded-full" xmlns="http://www.w3.org/2000/svg"><circle cx="110" cy="110" r="102" fill="none" stroke="#1e293b" stroke-width="9"/><circle cx="110" cy="110" r="76" fill="none" stroke="#1e293b" stroke-width="4"/><path d="M72 135 Q110 120 148 135 L148 158 Q110 145 72 158 Z" fill="#1e293b"/><path d="M110 62 C122 76 122 92 110 104 C98 92 98 76 110 62 Z" fill="#1e293b"/></svg>`;
+    }
+
+    function buildAdmitCardHTML(opts = {}) {
+      const nameStr = opts.name || '................................................................';
+      const classStr = opts.className || '................';
+      const rollStr = opts.roll ? normalizeDigits(opts.roll) : '................';
+      const secStr = opts.sectionName || 'ক';
+      const groupStr = opts.groupName || 'সাধারণ';
+      const examTitle = opts.examTitle || 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.';
+      return `
+        <div class="relative overflow-hidden border-2 border-slate-900 p-3 bg-white text-slate-950 flex flex-col justify-between box-border h-full break-inside-avoid">
+          <div class="doc-watermark">${getSchoolCrestSVG('w-36 h-36')}</div>
+          <div class="relative z-10 text-center space-y-0.5">
+            <h3 class="text-sm sm:text-base font-bold font-serif-bn leading-tight">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</h3>
+            <p class="text-[11px] font-bold">চন্দনাইশ পৌর এলাকা, চট্টগ্রাম।</p>
+            <p class="text-[10px] font-semibold">স্থাপিত: ১৯৪৫ খ্রি. • EIIN: 104164</p>
+            <div class="pt-0.5"><span class="inline-block border border-slate-900 px-3 py-0.5 text-[11px] font-bold bg-slate-50">প্রবেশপত্র (ADMIT CARD)</span></div>
+            <p class="text-[11px] font-bold">${examTitle}</p>
+          </div>
+          <div class="relative z-10 text-xs space-y-1 my-1">
+            <div><strong>শিক্ষার্থীর নাম:</strong> ${nameStr}</div>
+            <div class="grid grid-cols-2 gap-2"><div><strong>শ্রেণি:</strong> ${classStr}</div><div><strong>রোল নং:</strong> ${rollStr}</div></div>
+            <div class="grid grid-cols-2 gap-2"><div><strong>শাখা:</strong> ${secStr}</div><div><strong>বিভাগ:</strong> ${groupStr}</div></div>
+          </div>
+          <div class="relative z-10 pt-3 flex items-end justify-between text-[11px] font-bold">
+            <div class="border-t border-slate-900 pt-0.5 px-2">শ্রেণি শিক্ষক</div>
+            <div class="border-t border-slate-900 pt-0.5 px-2">প্রধান শিক্ষক</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSeatPlanCardHTML(opts = {}) {
+      const rollStr = opts.roll ? toBanglaDigits(opts.roll) : '......';
+      const nameStr = opts.name || '................................';
+      return `
+        <div class="relative overflow-hidden border-2 border-slate-900 p-2 bg-white text-slate-950 flex flex-col justify-between h-full box-border break-inside-avoid">
+          <div class="doc-watermark">${getSchoolCrestSVG('w-16 h-16')}</div>
+          <div class="relative z-10 text-center border-b border-slate-800 pb-0.5">
+            <div class="text-[10px] font-bold font-serif-bn leading-tight">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</div>
+            <div class="text-[8px] text-slate-700">চন্দনাইশ, চট্টগ্রাম • EIIN: 104164</div>
+            <div class="inline-block bg-slate-900 text-white text-[8px] font-bold px-2 py-0.2 rounded mt-0.5">SEAT PLAN</div>
+            <div class="text-[8px] font-bold truncate">${opts.examTitle || 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.'}</div>
+          </div>
+          <div class="relative z-10 text-[9.5px] space-y-0.5 my-0.5">
+            <div class="flex justify-between items-center"><span><strong>শ্রেণি:</strong> ${opts.className || ''}</span><span class="border border-slate-900 px-1.5 font-bold bg-amber-50">রোল: ${rollStr}</span></div>
+            <div class="truncate"><strong>নাম:</strong> ${nameStr}</div>
+            <div class="flex justify-between text-[8.5px]"><span><strong>শাখা:</strong> ${opts.sectionName || 'ক'}</span><span><strong>বিভাগ:</strong> ${opts.groupName || 'সাধারণ'}</span></div>
+          </div>
+          <div class="relative z-10 pt-1 flex justify-between text-[7.5px] font-bold text-slate-700"><span>পরীক্ষা নিয়ন্ত্রক</span><span>প্রধান শিক্ষক</span></div>
+        </div>
+      `;
+    }
+
+    function generateAdminBulkDocument() {
+      const docType = document.getElementById('pdf-doc-type')?.value || 'admit-blank';
+      const cls = document.getElementById('pdf-doc-class')?.value || '১০ম শ্রেণি';
+      const examTitle = document.getElementById('pdf-exam-name')?.value || 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.';
+      const secName = document.getElementById('pdf-section-name')?.value || 'ক';
+      const grpName = document.getElementById('pdf-group-name')?.value || 'সাধারণ';
+      const stName = document.getElementById('pdf-student-name')?.value || '';
+      closeAdminDashboard();
+
+      if (docType === 'seatplan-15') {
+        setPrintPageMode('portrait');
+        const startRoll = Math.max(1, parseInt(document.getElementById('seatplan-start-roll')?.value || '1', 10));
+        const endRoll = Math.max(startRoll, parseInt(document.getElementById('seatplan-end-roll')?.value || '15', 10));
+        const nameMap = {};
+        (document.getElementById('seatplan-names-list')?.value || '').split(';').forEach(pair => {
+          const [r, n] = pair.split(',');
+          if (r && n) nameMap[normalizeDigits(r.trim())] = n.trim();
+        });
+        (portalData.classResultRecords || []).filter(r => r.class === cls).forEach(r => {
+          if (!nameMap[normalizeDigits(r.roll)]) nameMap[normalizeDigits(r.roll)] = r.name;
+        });
+        const allCards = [];
+        for (let r = startRoll; r <= endRoll; r++) {
+          allCards.push(buildSeatPlanCardHTML({ roll: r, name: nameMap[String(r)] || '', className: cls, sectionName: secName, groupName: grpName, examTitle }));
+        }
+        const pages = chunkArray(allCards, 15).map(p => `<div class="sheet-page-portrait-15">${p.join('')}</div>`).join('');
+        document.getElementById('viewer-modal-title').textContent = `পরীক্ষার সিট প্ল্যান (পোর্ট্রেট ১৫টি/পাতা) — ${cls}`;
+        document.getElementById('viewer-modal-body').innerHTML = pages;
+      } else {
+        setPrintPageMode('landscape');
+        let allCards = [];
+        if (docType === 'admit-filled') {
+          const list = sortRecordsByMerit((portalData.classResultRecords || []).filter(r => r.class === cls));
+          if (list.length) {
+            allCards = list.map(s => buildAdmitCardHTML({ name: s.name, className: s.class, roll: s.roll, sectionName: secName, groupName: s.section || grpName, examTitle }));
+          }
+        }
+        if (!allCards.length) {
+          allCards = [1, 2, 3, 4].map(() => buildAdmitCardHTML({ name: stName, className: cls, roll: '', sectionName: secName, groupName: grpName, examTitle }));
+        }
+        const pages = chunkArray(allCards, 4).map(p => `<div class="sheet-page-landscape">${p.join('')}</div>`).join('');
+        document.getElementById('viewer-modal-title').textContent = `প্রবেশপত্র (ল্যান্ডস্কেপ ৪টি/পাতা) — ${cls}`;
+        document.getElementById('viewer-modal-body').innerHTML = pages;
+      }
+      const modal = document.getElementById('viewer-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function buildSummarySheetHTML(cls, records) {
+      const examTitle = portalData.classResultExamNames?.[cls] || 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.';
+      records = sortRecordsByMerit(records);
+      return `
+        <div class="relative overflow-hidden border-2 border-slate-900 p-4 sm:p-6 bg-white space-y-3">
+          <div class="doc-watermark">${getSchoolCrestSVG('w-56 h-56')}</div>
+          <div class="relative z-10 text-center border-b-2 border-slate-900 pb-2.5">
+            <h2 class="text-lg sm:text-xl font-bold font-serif-bn text-slate-950">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</h2>
+            <p class="text-xs text-slate-700">চন্দনাইশ পৌর এলাকা, চট্টগ্রাম • স্থাপিত: ১৯৪৫ খ্রি. • EIIN: 104164</p>
+            <div class="inline-block border border-slate-900 px-3.5 py-0.5 font-bold text-xs mt-1.5 bg-slate-100">মেধাক্রম ফলাফল — ${cls} (${examTitle})</div>
+          </div>
+          <div class="relative z-10 overflow-x-auto">
+            <table class="w-full text-xs border-collapse border border-slate-700 text-center">
+              <thead class="bg-sky-900 text-white">
+                <tr>
+                  <th class="border border-slate-700 py-1.5 px-2">মেধাক্রম</th>
+                  <th class="border border-slate-700 py-1.5 px-2">ক্রমিক নং</th>
+                  <th class="border border-slate-700 py-1.5 px-3 text-left">শিক্ষার্থীর নাম</th>
+                  <th class="border border-slate-700 py-1.5 px-2">জিপিএ</th>
+                  <th class="border border-slate-700 py-1.5 px-2">মোট নম্বর</th>
+                  <th class="border border-slate-700 py-1.5 px-2">ফেলকৃত বিষয়</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${records.map((r, idx) => `
+                  <tr class="odd:bg-white even:bg-slate-50">
+                    <td class="border border-slate-400 py-1.5 px-2 font-bold">${normalizeDigits(r.merit || (idx + 1))}</td>
+                    <td class="border border-slate-400 py-1.5 px-2 font-bold">${normalizeDigits(r.roll)}</td>
+                    <td class="border border-slate-400 py-1.5 px-3 text-left font-bold">${r.name}</td>
+                    <td class="border border-slate-400 py-1.5 px-2 font-bold">${normalizeDigits(r.gpa || '-')}</td>
+                    <td class="border border-slate-400 py-1.5 px-2 font-bold">${normalizeDigits(r.totalMarks || '-')}</td>
+                    <td class="border border-slate-400 py-1.5 px-2 font-bold">${normalizeDigits(r.failedSubjects ?? '0')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminMeritPreview() {
+      const cls = document.getElementById('adm-merit-class')?.value || '১০ম শ্রেণি';
+      const box = document.getElementById('adm-merit-preview-box');
+      if (!box) return;
+      const rows = sortRecordsByMerit((portalData.classResultRecords || []).filter(r => r.class === cls));
+      if (!rows.length) { box.innerHTML = `<div class="text-center text-slate-500 py-4">${cls}-এর কোনো ফলাফল সিঙ্ক করা নেই।</div>`; return; }
+      box.innerHTML = `
+        <table class="w-full text-xs border-collapse border border-slate-300 text-center">
+          <thead class="bg-sky-900 text-white"><tr><th class="border border-slate-700 p-1.5">মেধাক্রম</th><th class="border border-slate-700 p-1.5">রোল</th><th class="border border-slate-700 p-1.5 text-left">নাম</th><th class="border border-slate-700 p-1.5">GPA</th><th class="border border-slate-700 p-1.5">মোট নম্বর</th><th class="border border-slate-700 p-1.5">ফেল</th></tr></thead>
+          <tbody>${rows.map((r, i) => `<tr class="odd:bg-white even:bg-slate-50"><td class="border border-slate-300 p-1.5 font-bold">${normalizeDigits(r.merit || (i + 1))}</td><td class="border border-slate-300 p-1.5">${normalizeDigits(r.roll)}</td><td class="border border-slate-300 p-1.5 text-left font-bold">${r.name}</td><td class="border border-slate-300 p-1.5 font-bold">${normalizeDigits(r.gpa || '-')}</td><td class="border border-slate-300 p-1.5">${normalizeDigits(r.totalMarks || '-')}</td><td class="border border-slate-300 p-1.5">${normalizeDigits(r.failedSubjects ?? '0')}</td></tr>`).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function openAdminMeritSheetModal() {
+      const cls = document.getElementById('adm-merit-class')?.value || '১০ম শ্রেণি';
+      const rows = sortRecordsByMerit((portalData.classResultRecords || []).filter(r => r.class === cls));
+      if (!rows.length) { showTopToast(`${cls}-এর কোনো ফলাফল নেই।`, 'error'); return; }
+      closeAdminDashboard();
+      setPrintPageMode('portrait');
+      document.getElementById('viewer-modal-title').textContent = `মেধাক্রম ফলাফল — ${cls}`;
+      document.getElementById('viewer-modal-body').innerHTML = buildSummarySheetHTML(cls, rows);
+      const modal = document.getElementById('viewer-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function renderNavigationAndSidebars() {
+      const navEl = document.getElementById('main-nav-tabs');
+      if (navEl) {
+        navEl.innerHTML = NAV_CONFIG.map(tab => `<button onclick="selectMainTab('${tab.id}')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${activeMainTab === tab.id ? 'bg-amber-400 text-slate-950 shadow-xs' : 'text-sky-100 hover:bg-sky-800'}">${tab.label}</button>`).join('');
+      }
+      const currentNav = NAV_CONFIG.find(t => t.id === activeMainTab) || NAV_CONFIG[0];
+      if (!currentNav.subTabs.includes(activeSubTab)) activeSubTab = currentNav.subTabs[0];
+      const subHeader = document.getElementById('left-subtab-header');
+      if (subHeader) subHeader.firstElementChild.textContent = currentNav.label;
+      const subList = document.getElementById('left-subtab-list');
+      if (subList) {
+        subList.innerHTML = currentNav.subTabs.map(st => `<button onclick="selectSubTab('${st.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${activeSubTab === st ? 'bg-sky-700 text-white shadow-xs' : 'bg-white text-slate-800 hover:bg-sky-100 border border-amber-200/70'}">${st}</button>`).join('');
+      }
+      const notices = (portalData.sheetRows || []).filter(r => r.mainTab === 'notices');
+      const tickerEl = document.getElementById('news-ticker-track');
+      if (tickerEl) {
+        const items = notices.length ? notices.map(n => `<span>• ${n.title}</span>`) : [`<span>• জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয় — অফিশিয়াল ওয়েব পোর্টালে স্বাগতম।</span>`];
+        tickerEl.innerHTML = [...items, ...items].join('');
+      }
+      const statsEl = document.getElementById('sidebar-student-stats');
+      if (statsEl) {
+        const b = portalData.studentStats.reduce((s, r) => s + Number(r.boys || 0), 0);
+        const g = portalData.studentStats.reduce((s, r) => s + Number(r.girls || 0), 0);
+        statsEl.innerHTML = `<div class="flex justify-between font-bold text-sky-950 border-b border-slate-100 pb-1.5"><span>সর্বমোট শিক্ষার্থী:</span><span>${toBanglaDigits(b + g)} জন</span></div><div class="flex justify-between"><span>ছাত্র:</span><span>${toBanglaDigits(b)} জন</span></div><div class="flex justify-between"><span>ছাত্রী:</span><span>${toBanglaDigits(g)} জন</span></div>`;
+      }
+      const showRight = activeMainTab === 'admin';
+      document.getElementById('right-sidebar-aside')?.classList.toggle('hidden', !showRight);
+      const centerSection = document.querySelector('main > section');
+      if (centerSection) centerSection.className = showRight ? 'lg:col-span-6 space-y-5' : 'lg:col-span-9 space-y-5';
+      document.getElementById('sidebar-stats-card')?.classList.toggle('hidden', activeMainTab !== 'students');
+      document.getElementById('sidebar-notices-card')?.classList.toggle('hidden', activeMainTab !== 'notices');
+    }
+
+    function selectMainTab(tabId, sub = null) {
+      activeMainTab = tabId;
+      const nav = NAV_CONFIG.find(t => t.id === tabId);
+      activeSubTab = sub || (nav && nav.subTabs[0]) || '';
+      renderNavigationAndSidebars();
+      renderCenterContent();
+    }
+    function selectSubTab(sub) { activeSubTab = sub; renderNavigationAndSidebars(); renderCenterContent(); }
+
+    function renderCenterContent() {
+      const container = document.getElementById('center-content-area');
+      if (!container) return;
+
+      if (activeMainTab === 'students' && activeSubTab === 'ভর্তি তথ্য') {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="border-b border-sky-200 pb-2.5 flex items-center justify-between">
+              <h2 class="text-lg sm:text-xl font-bold text-sky-950 font-serif-bn">ভর্তি তথ্য ও অনলাইন আবেদন ফরম</h2>
+              <span class="text-xs bg-amber-300 text-slate-950 font-bold px-2.5 py-1 rounded-full">২০২৬ / ২০২৭</span>
+            </div>
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+              <div class="xl:col-span-7 bg-white border-2 border-sky-200 rounded-xl overflow-hidden shadow-xs">
+                <div class="bg-[#0f4c81] text-white px-4 py-3 flex items-center justify-between">
+                  <h3 class="font-bold text-sm sm:text-base">📝 অনলাইন ভর্তি আবেদন ফরম</h3>
+                  <span class="text-[11px] bg-amber-400 text-slate-950 font-bold px-2.5 py-0.5 rounded-full">সব ফিল্ড বাধ্যতামূলক</span>
+                </div>
+                <form id="online-admission-form" oninput="updateAdmissionSerialNumber(); updateAdmissionPreview();" onchange="updateAdmissionSerialNumber(); updateAdmissionPreview();" onsubmit="handleAdmissionSubmit(event)" class="p-4 space-y-3 text-xs">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-sky-50 border border-sky-200 rounded-lg p-3">
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">শিক্ষাবর্ষ *</label>
+                      <select id="admission-session-year" name="sessionYear" required class="w-full border border-sky-300 rounded-lg px-3 py-2 bg-white font-bold text-sky-950"></select>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">ভর্তি ইচ্ছুক শ্রেণি *</label>
+                      <select id="admission-target-class" name="targetClass" required class="w-full border border-sky-300 rounded-lg px-3 py-2 bg-white font-bold text-sky-950">
+                        <option value="">-- শ্রেণি নির্বাচন করুন --</option>
+                        <option value="৬ষ্ঠ শ্রেণি">৬ষ্ঠ শ্রেণি</option>
+                        <option value="৭ম শ্রেণি">৭ম শ্রেণি</option>
+                        <option value="৮ম শ্রেণি">৮ম শ্রেণি</option>
+                        <option value="৯ম শ্রেণি">৯ম শ্রেণি</option>
+                        <option value="১০ম শ্রেণি">১০ম শ্রেণি</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">আবেদন ফর্ম নম্বর (অটো)</label>
+                      <input type="text" id="admission-form-no" name="admissionFormNo" readonly class="w-full border border-amber-300 rounded-lg px-3 py-2 bg-amber-50 font-bold text-sky-950" />
+                    </div>
+                  </div>
+                  <input type="hidden" id="admission-sl-no" name="slNo" value="1" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">শিক্ষার্থীর নাম (বাংলায় বাধ্যতামূলক) *</label>
+                      <input type="text" name="studentNameBn" required data-lang="bn" placeholder="যেমন: তানভীর আহমেদ" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">শিক্ষার্থীর নাম (ইংরেজিতে বাধ্যতামূলক) *</label>
+                      <input type="text" name="studentNameEn" required data-lang="en" placeholder="e.g., Tanvir Ahmed" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">জন্ম তারিখ *</label>
+                      <input type="date" name="dob" required class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">জন্ম নিবন্ধন নম্বর (১৭ ডিজিট) *</label>
+                      <input type="text" name="birthRegNo" required maxlength="17" inputmode="numeric" pattern="^[0-9]{17}$" placeholder="১৭ সংখ্যার ইংরেজি ডিজিট" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">শিক্ষার্থীর রক্তের গ্রুপ *</label>
+                      <select name="bloodGroup" required class="w-full border border-sky-300 rounded-lg px-3 py-2 bg-white">
+                        <option value="">-- নির্বাচন করুন --</option>
+                        <option value="A+">A+</option><option value="A-">A-</option>
+                        <option value="B+">B+</option><option value="B-">B-</option>
+                        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                        <option value="O+">O+</option><option value="O-">O-</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">অভিভাবকের মোবাইল নম্বর *</label>
+                      <input type="tel" name="phone" required maxlength="11" inputmode="numeric" pattern="^01[3-9][0-9]{8}$" placeholder="01XXXXXXXXX" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">পিতার নাম (বাংলায় বাধ্যতামূলক) *</label>
+                      <input type="text" name="fatherNameBn" required data-lang="bn" placeholder="পিতার নাম বাংলায়" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">পিতার নাম (ইংরেজিতে বাধ্যতামূলক) *</label>
+                      <input type="text" name="fatherNameEn" required data-lang="en" placeholder="Father's Name in English" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block font-bold text-slate-700 mb-1">পিতার জাতীয় পরিচয়পত্র নম্বর (১০, ১৩ বা ১৭ ডিজিট) *</label>
+                      <input type="text" name="fatherNid" required maxlength="17" inputmode="numeric" pattern="^([0-9]{10}|[0-9]{13}|[0-9]{17})$" placeholder="১০, ১৩ অথবা ১৭ ডিজিট" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">মাতার নাম (বাংলায় বাধ্যতামূলক) *</label>
+                      <input type="text" name="motherNameBn" required data-lang="bn" placeholder="মাতার নাম বাংলায়" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">মাতার নাম (ইংরেজিতে বাধ্যতামূলক) *</label>
+                      <input type="text" name="motherNameEn" required data-lang="en" placeholder="Mother's Name in English" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block font-bold text-slate-700 mb-1">মাতার জাতীয় পরিচয়পত্র নম্বর (১০, ১৩ বা ১৭ ডিজিট) *</label>
+                      <input type="text" name="motherNid" required maxlength="17" inputmode="numeric" pattern="^([0-9]{10}|[0-9]{13}|[0-9]{17})$" placeholder="১০, ১৩ অথবা ১৭ ডিজিট" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block font-bold text-slate-700 mb-1">বর্তমান ঠিকানা *</label>
+                      <input type="text" name="address" required placeholder="গ্রাম, ডাকঘর, উপজেলা, জেলা" class="w-full border border-sky-300 rounded-lg px-3 py-2" />
+                    </div>
+                  </div>
+                  <button type="submit" id="admission-submit-btn" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 rounded-lg shadow-xs transition cursor-pointer">✅ ভর্তি আবেদন জমা দিন</button>
+                </form>
+              </div>
+              <div class="xl:col-span-5 bg-sky-50 border-2 border-amber-300 rounded-xl overflow-hidden shadow-xs">
+                <div class="bg-sky-900 text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+                  <span>👁️ আবেদনের লাইভ প্রিভিউ</span>
+                  <span class="text-amber-300">EIIN: 104164</span>
+                </div>
+                <div id="admission-live-preview" class="p-4 text-xs space-y-1.5 text-slate-800 bg-white m-3 rounded-lg border border-sky-200"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        populateAdmissionSessionYears();
+        updateAdmissionSerialNumber();
+        attachAdmissionLanguageFilters();
+        updateAdmissionPreview();
+        return;
+      }
+
+      if (activeMainTab === 'results') {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="border-b border-sky-200 pb-2.5 flex items-center justify-between">
+              <h2 class="text-lg sm:text-xl font-bold text-sky-950">🎓 পরীক্ষার ফলাফল ও মার্কশিট</h2>
+              <span class="text-xs bg-amber-100 text-amber-900 font-bold px-2.5 py-1 rounded-full">৬ষ্ঠ – ১০ম শ্রেণি</span>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">শ্রেণি নির্বাচন করুন:</label>
+                <select id="result-class-filter" onchange="onResultClassChange()" class="w-full border border-sky-300 rounded-lg px-2.5 py-2 bg-white font-bold">
+                  ${CLASS_LIST.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">ক্রমিক / রোল / নাম লিখুন:</label>
+                <input type="text" id="result-roll-search" oninput="filterResultRows()" placeholder="রোল বা নাম লিখুন" class="w-full border border-sky-300 rounded-lg px-2.5 py-2 bg-white font-bold" />
+              </div>
+            </div>
+            <div id="result-table-container"></div>
+          </div>
+        `;
+        onResultClassChange();
+        return;
+      }
+
+      const isFile = window.location.protocol === 'file:';
+      const syncedRecs = (portalData.classResultRecords || []).length;
+      const syncedRows = (portalData.sheetRows || []).length;
+      const statusBox = (!syncedRows && !syncedRecs)
+        ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+             <div class="font-bold">⚠️ গুগল শিটের তথ্য এখনো দেখা যাচ্ছে না</div>
+             <div>${isFile ? 'আপনি সরাসরি লোকাল ফাইল (<code>file://</code>) খুলেছেন। ব্রাউজারের CORS নিরাপত্তার কারণে সরাসরি CSV ব্লক হতে পারে—নিচে রি-সিঙ্ক চাপুন, অথবা <strong>CSV ফাইল আপলোড</strong> করুন / লোকাল বা লাইভ সার্ভারে খুলুন।' : (lastSyncErrorSummary || 'শীট পাবলিশ/নেটওয়ার্ক যাচাই করুন।')}</div>
+             <button onclick="syncAllSheets()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer mt-1">🔄 আবার সিঙ্ক করুন</button>
+           </div>`
+        : `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+             <span>✅ সিঙ্ক হয়েছে: মূল শিটের <strong>${toBanglaDigits(syncedRows)}</strong>টি তথ্য ও ফলাফলের <strong>${toBanglaDigits(syncedRecs)}</strong>টি রেকর্ড</span>
+             <button onclick="syncAllSheets()" class="bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg cursor-pointer">🔄 রি-সিঙ্ক</button>
+           </div>`;
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="border-b border-sky-200 pb-2.5 flex items-center justify-between">
+            <h2 class="text-lg sm:text-xl font-bold text-sky-950 font-serif-bn">${activeSubTab || 'জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়'}</h2>
+            <span class="text-xs bg-sky-100 text-sky-900 font-bold px-2.5 py-1 rounded-full">EIIN: 104164</span>
+          </div>
+          ${statusBox}
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 text-sm text-slate-800 space-y-2">
+            <p><strong>জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</strong>, চন্দনাইশ পৌর এলাকা, চট্টগ্রাম (স্থাপিত: ১৯৪৫ খ্রি.)।</p>
+            <p>মূল গুগল শিট ও ৬ষ্ঠ–১০ম শ্রেণির ফলাফল শিটসমূহ সংযুক্ত করা হয়েছে। ভর্তি আবেদন করতে <strong>শিক্ষার্থী কর্নার → ভর্তি তথ্য</strong> ট্যাবে যান।</p>
+            <button onclick="selectMainTab('students', 'ভর্তি তথ্য')" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer mt-2">📝 ভর্তি আবেদন ফরম খুলুন</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function onResultClassChange() { filterResultRows(); }
+    function filterResultRows() {
+      const cls = document.getElementById('result-class-filter')?.value || '৬ষ্ঠ শ্রেণি';
+      const q = normalizeDigits(document.getElementById('result-roll-search')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('result-table-container');
+      if (!box) return;
+      let rows = sortRecordsByMerit((portalData.classResultRecords || []).filter(r => r.class === cls));
+      if (q) rows = rows.filter(r => normalizeDigits(r.roll).toLowerCase().includes(q) || String(r.name || '').toLowerCase().includes(q));
+      const pubStatus = portalData.classResultStatus?.[cls] || 'Published';
+      if (pubStatus !== 'Published' && !isAdminLoggedIn) {
+        box.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-5 text-center text-xs font-bold text-rose-900">🔒 ${cls}-এর ফলাফল এখনো Publish করা হয়নি (Not Published)।</div>`;
+        return;
+      }
+      if (!rows.length) {
+        box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 text-center text-xs space-y-2"><div>${cls}-এর কোনো ফলাফল ডাটা পাওয়া যায়নি।</div><button type="button" onclick="openSampleMarksheetPreview('${cls}')" class="bg-sky-700 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">🧾 নমুনা মার্কশিট প্রিভিউ দেখুন</button></div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full font-bold ${pubStatus === 'Published' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">স্ট্যাটাস: ${pubStatus}</span>
+          <button type="button" onclick="openSampleMarksheetPreview('${cls}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2.5 py-1 rounded-lg cursor-pointer">🧾 নমুনা মার্কশিট প্রিভিউ</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse border border-sky-300 text-center">
+            <thead class="bg-sky-800 text-white"><tr><th class="border p-2">রোল</th><th class="border p-2 text-left">নাম</th><th class="border p-2">জিপিএ</th><th class="border p-2">মোট নম্বর</th><th class="border p-2">মেধাক্রম</th><th class="border p-2">মার্কশিট</th></tr></thead>
+            <tbody>${rows.map(r => `<tr class="odd:bg-white even:bg-sky-50"><td class="border p-1.5 font-bold">${normalizeDigits(r.roll)}</td><td class="border p-1.5 text-left font-bold">${r.name}</td><td class="border p-1.5 font-bold">${normalizeDigits(r.gpa)}</td><td class="border p-1.5">${normalizeDigits(r.totalMarks)}</td><td class="border p-1.5 font-bold">${normalizeDigits(r.merit)}</td><td class="border p-1.5"><button type="button" onclick="openMarksheetModal('${r.id}')" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-2 py-0.5 rounded cursor-pointer">দেখুন</button></td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function updateDatesDisplay() {
+      const now = new Date();
+      const gregEl = document.getElementById('gregorian-date-display');
+      if (gregEl) {
+        try { gregEl.textContent = new Intl.DateTimeFormat('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now) + ' খ্রি.'; } catch (e) {}
+      }
+      const fy = document.getElementById('footer-year');
+      if (fy) fy.textContent = toBanglaDigits(now.getFullYear());
+      renderEnglishCalendar(now);
+    }
+
+    function renderEnglishCalendar(now = new Date()) {
+      const titleEl = document.getElementById('sidebar-calendar-title');
+      const gridEl = document.getElementById('sidebar-english-calendar');
+      if (!gridEl) return;
+      const year = now.getFullYear(), month = now.getMonth(), today = now.getDate();
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      if (titleEl) titleEl.textContent = `${monthNames[month]} ${year}`;
+      const firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate();
+      let cells = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d, i) => `<div class="font-bold py-1 ${i>=5?'text-rose-600':'text-sky-900'}">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) cells += `<div class="py-1 rounded font-semibold ${d===today?'bg-sky-700 text-white font-bold':'text-slate-700'}">${d}</div>`;
+      gridEl.innerHTML = `<div class="grid grid-cols-7 gap-1 text-center">${cells}</div>`;
+    }
+
+    function updateAdminUIState() {
+      const panelBtn = document.getElementById('admin-panel-btn'), topBadge = document.getElementById('admin-top-sync-badge');
+      if (isAdminLoggedIn) { panelBtn?.classList.remove('hidden'); topBadge?.classList.remove('hidden'); updateAdminSyncIndicators(); }
+      else { panelBtn?.classList.add('hidden'); topBadge?.classList.add('hidden'); }
+    }
+
+    function updateAdminSyncIndicators() {
+      const recordClasses = new Set((portalData.classResultRecords || []).map(r => r.class));
+      const activeClasses = CLASS_LIST.filter(c => recordClasses.has(c) || (portalData.classResultImages?.[c] || []).length > 0).length;
+      const totalSheets = (portalData.mainSheetUrl ? 1 : 0) + CLASS_LIST.filter(c => Boolean(portalData.classResultSheets?.[c])).length;
+      const label = `📊 ${toBanglaDigits(totalSheets)}টি শিট • ${toBanglaDigits(activeClasses)}টি শ্রেণির ফলাফল`;
+      const topBadge = document.getElementById('admin-top-sync-badge'), dashBadge = document.getElementById('dashboard-sync-status');
+      if (topBadge) topBadge.textContent = label;
+      if (dashBadge) dashBadge.textContent = label;
+    }
+
+    function openAdminModal() { const m = document.getElementById('admin-login-modal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function closeAdminModal() { const m = document.getElementById('admin-login-modal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+    function handleAdminLogin() {
+      const u = document.getElementById('admin-username')?.value.trim(), p = document.getElementById('admin-password')?.value.trim(), creds = getAdminCredentials();
+      if (u === creds.username && p === creds.password) {
+        isAdminLoggedIn = true; sessionStorage.setItem('jbc_admin_logged_in', 'true');
+        closeAdminModal(); updateAdminUIState(); openAdminDashboard(); showTopToast('অ্যাডমিন প্যানেলে স্বাগতম!', 'success');
+      } else showTopToast('ভুল ইউজারনেম বা পাসওয়ার্ড!', 'error');
+    }
+    function handleAdminLogout() { isAdminLoggedIn = false; sessionStorage.removeItem('jbc_admin_logged_in'); closeAdminDashboard(); updateAdminUIState(); showTopToast('লগআউট সম্পন্ন হয়েছে।', 'info'); }
+    function clearSampleAndCacheData() { localStorage.removeItem('jbc_portal_data_v7'); portalData = loadPortalData(); renderAll(); showTopToast('ক্যাশ রিসেট করা হয়েছে।', 'info'); }
+
+    function renderAdminClassResultRows() {
+      const wrap = document.getElementById('admin-class-results-rows');
+      if (!wrap) return;
+      wrap.innerHTML = CLASS_LIST.map((cls, idx) => {
+        const num = idx + 6;
+        const val = portalData.classResultSheets?.[cls] || '';
+        const status = portalData.classResultStatus?.[cls] || 'Published';
+        const examTitle = portalData.classResultExamNames?.[cls] || 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.';
+        const recCount = (portalData.classResultRecords || []).filter(r => r.class === cls).length;
+        const badgeClass = status === 'Published' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300';
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-sky-50/60 p-2.5 rounded-lg border border-sky-200">
+            <div class="sm:col-span-3 font-bold flex flex-col gap-1">
+              <span>${cls} (${toBanglaDigits(recCount)} জন)</span>
+              <span class="inline-block w-fit text-[10px] px-2 py-0.5 rounded-full border ${badgeClass}">${status}</span>
+            </div>
+            <div class="sm:col-span-4">
+              <input type="text" id="res-sheet-${num}" value="${val.replace(/"/g,'&quot;')}" placeholder="CSV লিংক..." class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white text-[11px]" />
+            </div>
+            <div class="sm:col-span-2">
+              <select id="res-status-${num}" onchange="updateClassPublishStatus('${cls}', this.value)" class="w-full border border-slate-300 rounded-lg px-1.5 py-1 bg-white text-[11px] font-bold">
+                <option value="Published" ${status === 'Published' ? 'selected' : ''}>Publish</option>
+                <option value="Not Published" ${status === 'Not Published' ? 'selected' : ''}>Not Published</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-1.5 justify-end">
+              <label class="bg-amber-300 hover:bg-amber-200 text-slate-950 font-bold px-2 py-1 rounded-lg cursor-pointer text-[10px]" title="CSV/Excel আপলোড">
+                📂 CSV
+                <input type="file" accept=".csv,.xlsx,.xls" onchange="handleClassResultFileUpload(event, '${cls}')" class="hidden" />
+              </label>
+              <button type="button" onclick="openClassMarksheetModal('${cls}')" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-2 py-1 rounded-lg cursor-pointer text-[10px]" title="মার্কশিট প্রিভিউ">🧾</button>
+              <button type="button" onclick="deleteClassResultData('${cls}')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2 py-1 rounded-lg cursor-pointer text-[10px]" title="ফলাফল মুছে ফেলুন">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateClassPublishStatus(cls, status) {
+      portalData.classResultStatus = portalData.classResultStatus || {};
+      portalData.classResultStatus[cls] = status;
+      savePortalData();
+      renderAdminClassResultRows();
+      if (activeMainTab === 'results') onResultClassChange();
+      showTopToast(`${cls}-এর ফলাফল স্ট্যাটাস: ${status}`, 'info');
+    }
+
+    function setAllClassPublishStatus(status) {
+      portalData.classResultStatus = portalData.classResultStatus || {};
+      CLASS_LIST.forEach(cls => { portalData.classResultStatus[cls] = status; });
+      savePortalData();
+      renderAdminClassResultRows();
+      if (activeMainTab === 'results') onResultClassChange();
+      showTopToast(`সব শ্রেণির ফলাফল "${status}" করা হয়েছে।`, 'success');
+    }
+
+    function deleteClassResultData(cls) {
+      if (!confirm(`${cls}-এর সংরক্ষিত ফলাফল রেকর্ড ও লিংক মুছে ফেলতে চান?`)) return;
+      portalData.classResultRecords = (portalData.classResultRecords || []).filter(r => r.class !== cls);
+      portalData.classResultSheets[cls] = '';
+      portalData.classResultStatus[cls] = 'Not Published';
+      savePortalData();
+      renderAdminClassResultRows();
+      renderAdminMeritPreview();
+      updateAdminSyncIndicators();
+      if (activeMainTab === 'results') onResultClassChange();
+      showTopToast(`${cls}-এর ফলাফল মুছে ফেলা হয়েছে (✕)।`, 'info');
+    }
+
+    function handleClassResultFileUpload(event, cls) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target?.result || '');
+          const rows = parseCSVText(text);
+          const records = parseResultSheetMatrix(rows, cls);
+          if (!records.length) { showTopToast(`${cls}-এর ফাইলে বৈধ ফলাফল পাওয়া যায়নি।`, 'error'); return; }
+          portalData.classResultRecords = [...(portalData.classResultRecords || []).filter(r => r.class !== cls), ...records];
+          portalData.classResultStatus[cls] = 'Published';
+          savePortalData();
+          renderAdminClassResultRows();
+          renderAdminMeritPreview();
+          updateAdminSyncIndicators();
+          if (activeMainTab === 'results') onResultClassChange();
+          showTopToast(`${cls}-এর ${toBanglaDigits(records.length)} জনের ফলাফল আপলোড ও Publish হয়েছে!`, 'success');
+        } catch (err) {
+          showTopToast(`ফাইল পড়তে সমস্যা: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function buildMarksheetHTML(record) {
+      const examTitle = portalData.classResultExamNames?.[record.class] || 'বার্ষিক পরীক্ষা - ২০২৬ খ্রি.';
+      const subjects = (record.subjects && record.subjects.length)
+        ? record.subjects
+        : [
+            { name: 'বাংলা ১ম ও ২য় পত্র', marks: '—', gpa: record.gpa || '—', grade: record.lg || '—' },
+            { name: 'ইংরেজি ১ম ও ২য় পত্র', marks: '—', gpa: record.gpa || '—', grade: record.lg || '—' },
+            { name: 'গণিত', marks: '—', gpa: record.gpa || '—', grade: record.lg || '—' },
+            { name: 'বিজ্ঞান / বিভাগীয় বিষয়', marks: '—', gpa: record.gpa || '—', grade: record.lg || '—' },
+            { name: 'ICT / ধর্ম ও নৈতিক শিক্ষা', marks: '—', gpa: record.gpa || '—', grade: record.lg || '—' }
+          ];
+      return `
+        <div class="relative overflow-hidden marksheet-ornamental-border bg-white p-5 sm:p-7 text-slate-950 max-w-4xl mx-auto space-y-4">
+          <div class="doc-watermark">${getSchoolCrestSVG('w-64 h-64')}</div>
+          <div class="relative z-10 flex items-center justify-between gap-4 border-b-2 border-slate-900 pb-3">
+            <div class="shrink-0">${getSchoolCrestSVG('w-16 h-16')}</div>
+            <div class="text-center flex-1">
+              <h2 class="text-xl sm:text-2xl font-bold font-serif-bn">জোয়ারা বিশ্বম্ভর চৌধুরী উচ্চ বিদ্যালয়</h2>
+              <p class="text-xs text-slate-700">চন্দনাইশ পৌর এলাকা, চট্টগ্রাম • স্থাপিত: ১৯৪৫ খ্রি. • EIIN: 104164</p>
+              <div class="inline-block mt-1.5 px-4 py-0.5 border border-slate-900 bg-sky-50 font-bold text-xs">একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট</div>
+              <p class="text-xs font-bold text-sky-900 mt-1">${examTitle}</p>
+            </div>
+            <div class="marksheet-photo-box text-[10px] text-slate-500 font-bold">ছবি</div>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border border-slate-300 p-3 text-xs">
+            <div><strong>শিক্ষার্থীর নাম:</strong> ${record.name}</div>
+            <div><strong>শ্রেণি:</strong> ${record.class}</div>
+            <div><strong>রোল নং:</strong> ${normalizeDigits(record.roll)}</div>
+            <div><strong>শাখা/বিভাগ:</strong> ${record.section || 'সাধারণ'}</div>
+            <div><strong>GPA:</strong> <span class="font-bold text-sky-900">${normalizeDigits(record.gpa || '-')}</span></div>
+            <div><strong>লেটার গ্রেড:</strong> <span class="font-bold">${record.lg || '-'}</span></div>
+            <div><strong>মোট নম্বর:</strong> <span class="font-bold">${normalizeDigits(record.totalMarks || '-')}</span></div>
+            <div><strong>মেধাক্রম:</strong> <span class="font-bold text-emerald-800">${normalizeDigits(record.merit || '-')}</span></div>
+          </div>
+
+          <div class="relative z-10 overflow-x-auto">
+            <table class="w-full text-xs border-collapse border border-slate-800 text-center">
+              <thead class="bg-sky-900 text-white">
+                <tr>
+                  <th class="border border-slate-800 p-2 text-left">বিষয়ের নাম</th>
+                  <th class="border border-slate-800 p-2">প্রাপ্ত নম্বর</th>
+                  <th class="border border-slate-800 p-2">GPA</th>
+                  <th class="border border-slate-800 p-2">গ্রেড</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${subjects.map(s => `
+                  <tr class="odd:bg-white even:bg-slate-50">
+                    <td class="border border-slate-400 p-2 text-left font-semibold">${s.name}</td>
+                    <td class="border border-slate-400 p-2">${normalizeDigits(s.marks)}</td>
+                    <td class="border border-slate-400 p-2 font-bold">${normalizeDigits(s.gpa)}</td>
+                    <td class="border border-slate-400 p-2 font-bold">${s.grade}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between text-xs pt-2">
+            <div><strong>অকৃতকার্য বিষয়:</strong> ${normalizeDigits(record.failedSubjects ?? '0')}</div>
+            <div class="flex gap-10 pt-6 font-bold">
+              <div class="border-t border-slate-900 px-3 pt-1">শ্রেণি শিক্ষক</div>
+              <div class="border-t border-slate-900 px-3 pt-1">প্রধান শিক্ষক</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMarksheetModal(recId) {
+      const rec = (portalData.classResultRecords || []).find(r => r.id === recId);
+      if (!rec) { showTopToast('মার্কশিট খুঁজে পাওয়া যায়নি।', 'error'); return; }
+      setPrintPageMode('portrait');
+      document.getElementById('viewer-modal-title').textContent = `মার্কশিট — ${rec.name} (${rec.class}, রোল ${normalizeDigits(rec.roll)})`;
+      document.getElementById('viewer-modal-body').innerHTML = buildMarksheetHTML(rec);
+      const modal = document.getElementById('viewer-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function openClassMarksheetModal(cls) {
+      const rows = sortRecordsByMerit((portalData.classResultRecords || []).filter(r => r.class === cls));
+      if (!rows.length) { openSampleMarksheetPreview(cls); return; }
+      closeAdminDashboard();
+      openMarksheetModal(rows[0].id);
+    }
+
+    function openSampleMarksheetPreview(cls = '১০ম শ্রেণি') {
+      closeAdminDashboard();
+      setPrintPageMode('portrait');
+      const sample = {
+        id: 'sample',
+        class: cls,
+        roll: '01',
+        name: 'নমুনা শিক্ষার্থী (প্রিভিউ)',
+        section: 'বিজ্ঞান',
+        gpa: '5.00',
+        lg: 'A+',
+        totalMarks: '940',
+        merit: '1',
+        failedSubjects: '0'
+      };
+      document.getElementById('viewer-modal-title').textContent = `নমুনা মার্কশিট প্রিভিউ — ${cls}`;
+      document.getElementById('viewer-modal-body').innerHTML = buildMarksheetHTML(sample);
+      const modal = document.getElementById('viewer-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function handleMainFileUpload(event) {
+          const file = event.target?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const rows = [];
+            parseCSVText(String(e.target?.result || '')).slice(1).forEach(cols => { const m = mapSheetRowToPortalItem(cols); if (m) rows.push(m); });
+            portalData.sheetRows = rows;
+            savePortalData();
+            renderAll();
+            showTopToast(`মূল শীটের ${toBanglaDigits(rows.length)}টি তথ্য আপলোড হয়েছে!`, 'success');
+          };
+          reader.readAsText(file, 'UTF-8');
+        }
+        function saveAndSyncMainSheet() { portalData.mainSheetUrl = (document.getElementById('main-sheet-csv-url')?.value || '').trim(); savePortalData(); syncAllSheets(); }
+    function saveAndSyncAllClassSheets() {
+      CLASS_LIST.forEach((cls, i) => {
+        portalData.classResultSheets[cls] = (document.getElementById(`res-sheet-${i+6}`)?.value || '').trim();
+        const st = document.getElementById(`res-status-${i+6}`)?.value;
+        if (st) portalData.classResultStatus[cls] = st;
+      });
+      savePortalData();
+      syncAllSheets();
+    }
+    function openAdminDashboard() {
+      if (!isAdminLoggedIn) { openAdminModal(); return; }
+      const inp = document.getElementById('main-sheet-csv-url'); if (inp) inp.value = portalData.mainSheetUrl || '';
+      renderAdminClassResultRows(); renderAdminMeritPreview(); updateAdminSyncIndicators();
+      const m = document.getElementById('admin-dashboard-modal'); m?.classList.remove('hidden'); m?.classList.add('flex');
+    }
+    function closeAdminDashboard() { const m = document.getElementById('admin-dashboard-modal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+    function switchAdminSection(sec) {
+      ['sync','pdfs','stats','messages'].forEach(s => {
+        document.getElementById(`adm-sec-${s}`)?.classList.toggle('hidden', s !== sec);
+        const btn = document.getElementById(`adm-btn-${s}`);
+        if (btn) btn.className = s === sec ? 'adm-tab-btn bg-sky-700 text-white px-3 py-1.5 rounded-lg cursor-pointer' : 'adm-tab-btn bg-white text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer';
+      });
+    }
+    function saveAdminStudentStats() { showTopToast('পরিসংখ্যান সংরক্ষিত হয়েছে!', 'success'); }
+    function saveAdminMessages() { showTopToast('বাণী সংরক্ষিত হয়েছে!', 'success'); }
+    function closeViewerModal() { const m = document.getElementById('viewer-modal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+    function closeOpeningPopup() { const m = document.getElementById('opening-popup-modal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    async function downloadViewerAsJPG(filename = 'JBC_School_Document.jpg') {
+      const area = document.getElementById('viewer-modal-body');
+      if (!area || typeof html2canvas === 'undefined') return;
+      const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      const link = document.createElement('a'); link.download = filename; link.href = canvas.toDataURL('image/jpeg', 0.95); link.click();
+    }
+    async function downloadViewerAsPDF(filename = 'JBC_School_Document.pdf') {
+      const area = document.getElementById('viewer-modal-body');
+      if (!area || typeof html2canvas === 'undefined' || !window.jspdf?.jsPDF) { window.print(); return; }
+      const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+      const pdf = new window.jspdf.jsPDF({ orientation: currentDocOrientation, unit: 'mm', format: 'a4' });
+      const pw = pdf.internal.pageSize.getWidth() - 10, ph = (canvas.height * pw) / canvas.width;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 5, 5, pw, ph);
+      pdf.save(filename);
+    }
+
+    function renderAll() {
+      updateDatesDisplay();
+      updateAdminUIState();
+      renderNavigationAndSidebars();
+      renderCenterContent();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      activeMainTab = 'students';
+      activeSubTab = 'ভর্তি তথ্য';
+      renderAll();
+      await syncAllSheets({ silentToast: true });
+    });
+  </script>
+</body>
+</html>
